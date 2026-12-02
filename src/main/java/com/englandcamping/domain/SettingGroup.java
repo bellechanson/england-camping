@@ -10,7 +10,9 @@ import java.util.List;
  */
 public enum SettingGroup {
 
-	INTRO("소개", "메인 화면과 소개 페이지에 나오는 글입니다.", List.of(CAMP_NAME, INTRO_TITLE, HERO_SUBTITLE, INTRO_BODY)),
+	INTRO("소개", "메인 화면과 소개 페이지에 나오는 글입니다.",
+			List.of(CAMP_NAME, INTRO_TITLE, HERO_SUBTITLE, INTRO_BODY, FEATURE_1, FEATURE_1_ICON, FEATURE_2,
+					FEATURE_2_ICON, FEATURE_3, FEATURE_3_ICON)),
 
 	CONTACT("연락처·지도", "꼬리말과 오시는 길 페이지에 나오는 내용입니다.",
 			List.of(ADDRESS_ROAD, ADDRESS_JIBUN, ZIP_CODE, PHONE, PARKING_INFO, MAP_NAVER_URL)),

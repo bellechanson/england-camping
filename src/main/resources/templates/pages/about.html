@@ -12,27 +12,34 @@
 	<div th:replace="~{fragments/layout :: subhead('캠핑장 소개', '캠지기 부부가 직접 만든 캠핑장', ${settings['INTRO_TITLE']})}"></div>
 
 	<main id="main">
+		<!-- 소개 본문 (12-02): 글은 관리자 > 글/링크 설정 > 소개 본문 그대로
+		     - 첫 문단 = 크게 (세리프)
+		     - 2·3·4번째 문단 = 옆에 사진 한 장씩, 좌우를 번갈아 (사진 자리 ABOUT_MAIN, ABOUT_SUB1, ABOUT_SUB2 = 관리자 > 사진 관리)
+		     - 5번째 문단부터 = 글만 (문단 수가 바뀌어도 알아서 맞춰짐)
+		     - 모양은 england.css "소개 페이지" 블록 -->
 		<section class="section">
 			<div class="container">
-				<!-- align-items-center: 글과 사진 묶음을 세로 가운데 맞춤 -->
-				<div class="row g-7 align-items-center">
-					<!-- 소개 본문 전체 (관리자 화면에서 수정) -->
-					<div class="lg:col-6">
-						<p class="fg-2 fs-lg mb-5" th:each="paragraph : ${introParagraphs}" th:text="${paragraph}">소개 문단
-						</p>
-						<!-- 예약하기: 머리글 예약하기와 같은 투명 주황 알약 (header-book-btn 재사용)
-						     옆 링크: 밑줄 + 화살표 글자 링크 (england.css .arrow-link) -->
-						<div class="d-flex flex-wrap align-items-center gap-5 mt-6">
-							<a class="btn-solid theme-primary header-book-btn" href="/#reserve">예약하기</a>
-							<a class="arrow-link" th:href="@{/sites}">사이트 및 이용요금 보기<span class="arrow"
-									aria-hidden="true">→</span></a>
+				<p class="about-lead" th:if="${!#lists.isEmpty(introParagraphs)}" th:text="${introParagraphs[0]}">첫 문단
+				</p>
+
+				<div class="about-row" th:each="paragraph, st : ${introParagraphs}" th:if="${!st.first}"
+					th:with="slot=${st.index == 1 ? 'ABOUT_MAIN' : (st.index == 2 ? 'ABOUT_SUB1' : (st.index == 3 ? 'ABOUT_SUB2' : null))}, p=${slot != null ? slotPhotos[slot] : null}"
+					th:classappend="${slot == null} ? 'is-text-only'">
+					<div class="about-row-photo" th:if="${slot != null}">
+						<div class="ph ph-4x3 rounded-4">
+							<img th:if="${p != null}" th:src="@{${p.url}}" th:alt="${p.caption ?: '캠핑장 사진'}"
+								loading="lazy">
+							<span class="ph-label" th:if="${p == null}">캠핑장 사진</span>
 						</div>
 					</div>
-					<!-- 사진 3칸: fragments/layout :: aboutPhotos (메인 소개 칸과 같은 조각)
-					왼쪽 큰 세로 사진(3:4) + 오른쪽 작은 사진 2장 세로로 쌓기 → 글과 높이가 비슷해짐 -->
-					<div class="lg:col-6">
-						<div th:replace="~{fragments/layout :: aboutPhotos}"></div>
-					</div>
+					<p class="about-row-text" th:text="${paragraph}">문단</p>
+				</div>
+
+				<!-- 예약하기 (주황 알약) + 사이트 및 이용요금 보기 (글자 링크) — 그대로 -->
+				<div class="d-flex flex-wrap align-items-center gap-5 mt-6">
+					<a class="btn-solid theme-primary header-book-btn" href="/#reserve">예약하기</a>
+					<a class="arrow-link" th:href="@{/sites}">사이트 및 이용요금 보기<span class="arrow"
+							aria-hidden="true">→</span></a>
 				</div>
 			</div>
 		</section>

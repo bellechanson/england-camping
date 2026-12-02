@@ -21,6 +21,10 @@ public enum SettingKey {
 					신생 캠핑장이지만 최대한 큰 나무와 많은 수의 나무를 심어 신생 캠핑장답지 않은 그늘이 만들어지며, 여름이면 캠핑장 앞 계곡에서 아이들과 물놀이도 가능하고, 가을이면 산속 캠핑장답게 예쁜 단풍이 들어 아름다운 추억을 만들어 가실 수 있습니다.
 
 					공기 좋고 물 맑고 산세 좋은 조용한 곳에 위치한 잉글랜드 캠핑장에서 최고의 휴양을 만끽해 보시기 바랍니다."""),
+	// 메인 "캠핑장 소개" 칸의 특징 3칸: 글(20자 이내) + 그림(FeatureIcon 이름, 관리자 화면에서 그림을 눌러 고름)
+	// 글을 비우면 그 칸은 메인에서 안 보임
+	FEATURE_1("메인 소개 특징 1", "직접 설계·시공"), FEATURE_1_ICON("특징 1 그림", "HAMMER"), FEATURE_2("메인 소개 특징 2", "프라이빗 샤워실"),
+	FEATURE_2_ICON("특징 2 그림", "SHOWER"), FEATURE_3("메인 소개 특징 3", "넓은 사이트·계곡"), FEATURE_3_ICON("특징 3 그림", "TREES"),
 
 	// ===== 연락처 / 오시는 길 =====
 	ADDRESS_ROAD("주소 (도로명)", "경기 가평군 북면 멱골로 265"), ADDRESS_JIBUN("주소 (지번)", "경기 가평군 북면 목동리 328-1"),
@@ -81,6 +85,11 @@ public enum SettingKey {
 		return name().endsWith("_URL");
 	}
 
+	/** 그림 고르기 항목 (메인 소개 특징 그림, 이름이 _ICON으로 끝남) → 관리자 화면에서 그림을 눌러 고름 */
+	public boolean isIcon() {
+		return name().endsWith("_ICON");
+	}
+
 	/** 줄 바꿈이 의미 있는 항목 (문단 목록, 규칙 목록) → 큰 입력 칸, 줄 바꿈 그대로 저장 */
 	public boolean isMultiline() {
 		return this == INTRO_BODY || this == RULES || this == CHATBOT_EXTRA_INFO;
@@ -104,6 +113,9 @@ public enum SettingKey {
 	public int getMaxLength() {
 		if (this == CHATBOT_EXTRA_INFO) {
 			return 2000; // 너무 길면 영국이 지시서가 커져서 답이 느려짐
+		}
+		if (name().startsWith("FEATURE_")) {
+			return 20; // 메인 특징 칸이 좁아서 짧게
 		}
 		if (isUrl()) {
 			return 500;

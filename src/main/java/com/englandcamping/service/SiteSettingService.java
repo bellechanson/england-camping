@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.englandcamping.domain.FeatureIcon;
 import com.englandcamping.domain.SettingGroup;
 import com.englandcamping.domain.SettingKey;
 import com.englandcamping.domain.SiteSetting;
@@ -181,6 +182,9 @@ public class SiteSettingService {
 		}
 		if (key == SettingKey.ZIP_CODE && !ZIP_PATTERN.matcher(value).matches()) {
 			throw new IllegalArgumentException("우편번호는 숫자 5자리로 넣어 주세요.");
+		}
+		if (key.isIcon() && !FeatureIcon.isValid(value)) {
+			throw new IllegalArgumentException(label + " 그림을 다시 골라 주세요.");
 		}
 	}
 

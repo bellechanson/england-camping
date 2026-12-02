@@ -149,7 +149,7 @@
 	<span class="nrw-arrow" aria-hidden="true">→</span>
 </a>
 
-<!-- 소개 사진 3칸 (메인 소개 칸 + 소개 페이지에서 같이 씀)
+<!-- 소개 사진 3칸 (메인 소개 칸. 소개 페이지는 12-02부터 문단 옆에 한 장씩 따로 씀)
      왼쪽 큰 세로 사진(3:4) + 오른쪽 작은 사진 2장 세로로 쌓기
      사진은 관리자 > 사진 관리 > 자리에 넣기 (ABOUT_MAIN / ABOUT_SUB1 / ABOUT_SUB2) -->
 <div th:fragment="aboutPhotos" class="row g-4">
@@ -425,5 +425,53 @@
 			<circle cx="8" cy="6" r="1.8" />
 		</svg>네이버 지도</a>
 </div>
+
+<!-- 메인 소개 특징 그림 (12-02): 이름(FeatureIcon) → 그림. 메인 특징 칸 + 관리자 그림 고르기에서 같이 씀
+     그림을 늘리려면 FeatureIcon.java 에 한 줄 + 여기에 th:case 하나. 모르는 이름이면 하트 -->
+<svg th:fragment="featureIcon(name)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+	stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" th:switch="${name}">
+	<g th:case="'HAMMER'">
+		<path d="M11.4 10 4 17.4a2.1 2.1 0 0 0 3 3l7.4-7.4" />
+		<path
+			d="m18.1 15.3 2.6-2.6a1 1 0 0 0 0-1.4l-7.6-7.6a1 1 0 0 0-1.4 0L9.1 6.3a1 1 0 0 0 0 1.4l7.6 7.6a1 1 0 0 0 1.4 0z" />
+	</g>
+	<g th:case="'SHOWER'">
+		<path d="M5 21V8a4 4 0 0 1 8 0v1" />
+		<path d="M9 9h8" />
+		<path d="M11 13v.01M14 13v.01M17 13v.01M12.5 16.5v.01M15.5 16.5v.01M14 20v.01" />
+	</g>
+	<g th:case="'TREES'">
+		<path d="m16 5 3 3-2 1 4 4-3 1 4 4h-9" />
+		<path d="M15 21v-3" />
+		<path d="M8 21V8M8 13l-2-2M8 12l2-2" />
+		<path
+			d="M5.8 16a3 3 0 0 1-2.7-3.7 3 3 0 0 1 .3-4.8 3 3 0 0 1 4.6-3.7 3 3 0 0 1 4.6 3.7 3 3 0 0 1 .3 4.8A3 3 0 0 1 10 16H5.8z" />
+	</g>
+	<g th:case="'WATER'">
+		<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+		<path d="M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+		<path d="M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0" />
+	</g>
+	<g th:case="'TENT'">
+		<path d="M3 20h18L12 4z" />
+		<path d="M9.5 20 12 15l2.5 5" />
+	</g>
+	<g th:case="'FIRE'">
+		<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.7.7-2.8 1.5-3.5.2 1.5 1 2.2 2 2.5C11 8 11 5.5 12 3z" />
+		<path d="M5 21l14-3M5 18l14 3" />
+	</g>
+	<g th:case="'CAR'">
+		<path d="M5 17V12l2-5h10l2 5v5z" />
+		<path d="M5 12h14" />
+		<path d="M7 17v2M17 17v2" />
+		<path d="M8 14.5h.01M16 14.5h.01" />
+	</g>
+	<g th:case="'STAR'">
+		<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
+	</g>
+	<g th:case="*">
+		<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+	</g>
+</svg>
 
 </html>

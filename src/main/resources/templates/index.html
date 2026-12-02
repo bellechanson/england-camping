@@ -136,9 +136,21 @@
 					<div class="lg:col-6">
 						<p class="eyebrow fs-sm fg-primary mb-4">캠핑장 소개</p>
 						<h2 class="section-title fs-4xl mb-5">캠지기 부부가<br>직접 설계하고 지었습니다</h2>
-						<!-- 소개 본문 중 앞의 두 문단만 (전체는 소개 페이지에서) -->
-						<p class="fg-2 mb-5" th:each="paragraph, stat : ${introParagraphs}" th:if="${stat.index < 2}"
+						<!-- 소개 본문 중 첫 문단만 (전체는 소개 페이지에서) -->
+						<p class="fg-2 mb-5" th:each="paragraph, stat : ${introParagraphs}" th:if="${stat.first}"
 							th:text="${paragraph}">소개 문단</p>
+
+						<!-- 특징 3칸 (12-02): 관리자 > 글/링크 설정 > 소개 탭 "메인 소개 특징 1~3" + "특징 1~3 그림"
+							     글을 비운 칸은 안 보임. 그림은 fragments/layout :: featureIcon (england.css .about-features) -->
+						<ul class="about-features">
+							<th:block th:each="i : ${#numbers.sequence(1, 3)}"
+								th:with="text=${settings['FEATURE_' + i]}, icon=${settings['FEATURE_' + i + '_ICON']}">
+								<li th:if="${!#strings.isEmpty(text)}">
+									<svg th:replace="~{fragments/layout :: featureIcon(${icon})}"></svg>
+									<span th:text="${text}">특징</span>
+								</li>
+							</th:block>
+						</ul>
 						<a class="btn-more" th:href="@{/about}">소개 더 보기<span class="arrow"
 								aria-hidden="true">→</span></a>
 
