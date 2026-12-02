@@ -370,48 +370,58 @@
 			</div>
 		</section>
 
-		<!-- ===== 7. 요금 안내 카드 3개 ===== -->
+		<!-- ===== 7. 요금 안내 카드 3개 (12-02 고급 카드) =====
+		     값은 전부 관리자 화면 그대로 (요금 관리 + 글/링크 설정). 모양만 바꿈
+		     평소 = 대표 요금: 진한 갈색 카드. PC에서는 가운데 + 살짝 위로, 폰에서는 맨 위 (england.css .price-cards)
+		     HTML 순서는 평소 → 성수기 → 장박 (폰 순서), PC 순서는 CSS order 로 바꿈
+		     이용안내·사이트 페이지의 .offer 카드와는 따로 (거기는 그대로) -->
 		<section class="section" id="price">
 			<div class="container">
 				<p class="eyebrow fs-sm fg-primary mb-3">요금 안내</p>
 				<h2 class="section-title fs-4xl mb-7">한눈에 보는 요금</h2>
-				<div class="row g-5" th:if="${mainType != null}">
-					<div class="md:col-4">
-						<div class="offer">
-							<p class="offer-flag mb-4">평소</p>
-							<h3 class="fs-xl fw-semibold mb-3"
-								th:text="${mainType.normalPrice != null} ? '1박 ' + ${#numbers.formatInteger(mainType.normalPrice, 1, 'COMMA')} + '원' : '전화 문의'">
-								1박 50,000원</h3>
-							<p class="fg-2 fs-sm mb-5"
-								th:text="'기준 성인 ' + ${mainType.baseGuests} + '명 + 소인 ' + ${mainType.baseChildren} + '명, 성인은 최대 ' + ${mainType.maxGuests} + '명까지 이용할 수 있습니다.'">
-								기준 성인 2명 + 소인 2명</p>
-							<p class="fs-sm fg-3 mb-0">
-								<span th:if="${mainType.extraPersonFee != null}"
-									th:text="'성인 추가 1인 ' + ${#numbers.formatInteger(mainType.extraPersonFee, 1, 'COMMA')} + '원. '">성인
-									추가 1인 10,000원.</span>
-								<span th:text="${settings['EXTRA_PERSON_INFO']}">16세 이하 무료</span>
-							</p>
-						</div>
+				<div class="price-cards" th:if="${mainType != null}">
+
+					<!-- 평소 (대표) -->
+					<div class="price-card is-main">
+						<p class="price-flag">평소</p>
+						<p class="price-num" th:if="${mainType.normalPrice != null}"><span
+								th:text="${#numbers.formatInteger(mainType.normalPrice, 1, 'COMMA')}">50,000</span><small>원
+								/ 1박</small></p>
+						<p class="price-num is-text" th:unless="${mainType.normalPrice != null}">전화 문의</p>
+						<div class="price-line"></div>
+						<ul class="price-notes">
+							<li th:text="'성인 ' + ${mainType.baseGuests} + ' + 소인 ' + ${mainType.baseChildren} + ' 기준'">
+								성인 2 + 소인 2 기준</li>
+							<li th:text="'성인 최대 ' + ${mainType.maxGuests} + '명'">성인 최대 3명</li>
+							<li><span th:if="${mainType.extraPersonFee != null}"
+									th:text="'추가 1인 ' + ${#numbers.formatInteger(mainType.extraPersonFee, 1, 'COMMA')} + '원 · '">추가
+									1인 10,000원 · </span><span th:text="${settings['EXTRA_PERSON_INFO']}">16세 이하
+									무료</span></li>
+						</ul>
 					</div>
-					<div class="md:col-4">
-						<div class="offer">
-							<p class="offer-flag mb-4">성수기 (연휴)</p>
-							<h3 class="fs-xl fw-semibold mb-3"
-								th:text="${mainType.peakPrice != null} ? '1박 ' + ${#numbers.formatInteger(mainType.peakPrice, 1, 'COMMA')} + '원' : '전화 문의'">
-								1박 60,000원</h3>
-							<p class="fg-2 fs-sm mb-5" th:text="${settings['PEAK_SEASON_INFO']}">성수기 안내</p>
-							<p class="fs-sm fg-3 mb-0">인원 기준과 추가 요금은 평소와 같습니다.</p>
-						</div>
+
+					<!-- 성수기 (연휴) -->
+					<div class="price-card is-peak">
+						<p class="price-flag">성수기 · 연휴</p>
+						<p class="price-num" th:if="${mainType.peakPrice != null}"><span
+								th:text="${#numbers.formatInteger(mainType.peakPrice, 1, 'COMMA')}">60,000</span><small>원
+								/ 1박</small></p>
+						<p class="price-num is-text" th:unless="${mainType.peakPrice != null}">전화 문의</p>
+						<div class="price-line"></div>
+						<p class="price-desc" th:text="${settings['PEAK_SEASON_INFO']}">성수기 안내</p>
+						<p class="price-desc">인원 기준과 추가 요금은 평소와 같습니다.</p>
 					</div>
-					<div class="md:col-4">
-						<div class="offer">
-							<p class="offer-flag mb-4">장박</p>
-							<h3 class="fs-xl fw-semibold mb-3">전화 상담 후 결정</h3>
-							<p class="fg-2 fs-sm mb-5" th:text="${settings['LONG_STAY_INFO']}">장박 안내</p>
-							<p class="fs-sm fg-3 mb-0"><a th:href="'tel:' + ${settings['PHONE']}"
-									th:text="${settings['PHONE']}">전화번호</a></p>
-						</div>
+
+					<!-- 장박 -->
+					<div class="price-card is-long">
+						<p class="price-flag">장박</p>
+						<p class="price-num is-text">전화 상담</p>
+						<div class="price-line"></div>
+						<p class="price-desc" th:text="${settings['LONG_STAY_INFO']}">장박 안내</p>
+						<a class="price-phone" th:href="'tel:' + ${settings['PHONE']}"><span
+								th:text="${settings['PHONE']}">전화번호</span> <span aria-hidden="true">→</span></a>
 					</div>
+
 				</div>
 			</div>
 		</section>
