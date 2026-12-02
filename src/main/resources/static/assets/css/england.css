@@ -563,12 +563,18 @@ body:has(.site-banner) .sub-head {
 	transform: scale(1.04);
 }
 
+
 /* 크게 보기: 잘리지 않게 전체가 보이도록 */
 .viewer-img {
 	display: block;
 	width: 100%;
 	max-height: 75vh;
 	object-fit: contain;
+}
+
+/* 큰 사진을 받는 동안: 작은 사진을 살짝 흐리게 (다 받으면 선명하게 바뀜, 갤러리 12-02) */
+.viewer-img.is-loading {
+	filter: blur(3px);
 }
 
 /* 관리자: 사진 자리 5칸 */

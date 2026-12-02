@@ -26,7 +26,8 @@
 				<!-- 미리보기(작은 사진)로 목록, 누르면 큰 사진 창 -->
 				<div class="gallery-grid">
 					<button type="button" class="gallery-item" th:each="p : ${photos}" data-bs-toggle="dialog"
-						data-bs-target="#photoViewer" th:attr="data-full=@{${p.url}}, data-cap=${p.caption}">
+						data-bs-target="#photoViewer"
+						th:attr="data-full=@{${p.url}}, data-thumb=@{${p.thumbUrl}}, data-cap=${p.caption}">
 						<div class="ph ph-1x1">
 							<img th:src="@{${p.thumbUrl}}" th:alt="${p.caption ?: '캠핑장 사진'}" loading="lazy">
 						</div>
@@ -52,15 +53,43 @@
 	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 
 	<script>
-		// 누른 사진의 큰 사진 주소(data-full)와 설명(data-cap)을 크게 보기 창에 넣음
-		document.querySelectorAll('.gallery-item[data-full]').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				var img = document.getElementById('viewerImg');
-				img.src = btn.dataset.full;
-				img.alt = btn.dataset.cap || '캠핑장 사진';
-				document.getElementById('viewerCap').textContent = btn.dataset.cap || '갤러리';
+		// 사진을 누르면 크게 보기 창에 넣음
+		// 창의 <img>가 하나라서 주소만 바꾸면, 새 큰 사진을 다 받을 때까지 "앞에 본 사진"이 남아 보임
+		// → 1) 이미 받아 둔 작은 사진(data-thumb)을 바로 넣고 (살짝 흐리게)
+		//   2) 큰 사진(data-full)은 뒤에서 받아서, 다 받으면 바꿔 끼움
+		//   3) 받는 사이에 다른 사진을 누르면 늦게 온 옛 사진은 무시 (current 로 확인)
+		(function () {
+			var img = document.getElementById('viewerImg');
+			var cap = document.getElementById('viewerCap');
+			var current = ''; // 지금 보여 줘야 하는 큰 사진 주소
+
+			document.querySelectorAll('.gallery-item[data-full]').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					var full = btn.dataset.full;
+					current = full;
+
+					img.src = btn.dataset.thumb || full;
+					img.classList.add('is-loading');
+					img.alt = btn.dataset.cap || '캠핑장 사진';
+					cap.textContent = btn.dataset.cap || '갤러리';
+
+					var big = new Image();
+					big.onload = function () {
+						if (current !== full) {
+							return; // 그 사이 다른 사진을 눌렀음
+						}
+						img.src = full;
+						img.classList.remove('is-loading');
+					};
+					big.onerror = function () {
+						if (current === full) {
+							img.classList.remove('is-loading'); // 큰 사진을 못 받으면 작은 사진 그대로
+						}
+					};
+					big.src = full;
+				});
 			});
-		});
+		})();
 	</script>
 </body>
 
