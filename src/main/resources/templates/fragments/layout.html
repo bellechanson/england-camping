@@ -406,4 +406,24 @@
 	</a>
 </div>
 
+<!-- 길찾기 버튼 두 개 (오시는 길 페이지 + 메인 "찾아오시는 길" 칸에서 같이 씀, 12-02)
+     카카오: 머리글 예약하기와 같은 투명 주황 알약 (도착지 = 캠핑장 좌표 MAP_LAT, MAP_LNG)
+     네이버: 회색 테두리 알약 (주소 = 관리자 글/링크 설정 MAP_NAVER_URL)
+     둘 다 새 창. 반반 배치, 칸이 좁으면 위아래로 (england.css .map-btns) -->
+<div th:fragment="mapButtons" class="map-btns">
+	<a class="btn-solid theme-primary header-book-btn" target="_blank" rel="noopener"
+		th:href="|https://map.kakao.com/link/to/${settings['CAMP_NAME']},${settings['MAP_LAT']},${settings['MAP_LNG']}|">
+		<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+			aria-hidden="true">
+			<path d="M8 1.5 13.5 14 8 11 2.5 14z" />
+		</svg>카카오맵 길찾기</a>
+	<a class="btn-outline theme-secondary pill-neutral" target="_blank" rel="noopener"
+		th:href="${settings['MAP_NAVER_URL']}">
+		<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+			aria-hidden="true">
+			<path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z" />
+			<circle cx="8" cy="6" r="1.8" />
+		</svg>네이버 지도</a>
+</div>
+
 </html>

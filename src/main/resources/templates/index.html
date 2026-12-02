@@ -139,7 +139,8 @@
 						<!-- 소개 본문 중 앞의 두 문단만 (전체는 소개 페이지에서) -->
 						<p class="fg-2 mb-5" th:each="paragraph, stat : ${introParagraphs}" th:if="${stat.index < 2}"
 							th:text="${paragraph}">소개 문단</p>
-						<a class="btn-outline theme-secondary" th:href="@{/about}">소개 더 보기</a>
+						<a class="btn-more" th:href="@{/about}">소개 더 보기<span class="arrow"
+								aria-hidden="true">→</span></a>
 
 						<!-- 숫자로 보는 캠핑장
 						     PC(md 이상): 칸 폭 = 글자 길이(md:col-auto), 칸 사이는 똑같이 2.25rem(gx-10)
@@ -219,7 +220,8 @@
 						<div class="mb-5">
 							<div th:replace="~{fragments/sites :: statusList}"></div>
 						</div>
-						<a class="btn-outline theme-secondary" th:href="@{/sites}">사이트 및 이용요금 자세히 보기</a>
+						<a class="btn-more" th:href="@{/sites}">사이트 및 이용요금 자세히 보기<span class="arrow"
+								aria-hidden="true">→</span></a>
 					</div>
 				</div>
 			</div>
@@ -335,7 +337,8 @@
 						<p class="eyebrow fs-sm fg-primary mb-3">갤러리</p>
 						<h2 class="section-title fs-4xl mb-0">사계절의 캠핑장</h2>
 					</div>
-					<a class="btn-outline theme-secondary" th:href="@{/gallery}">갤러리 전체 보기</a>
+					<a class="btn-more" th:href="@{/gallery}">갤러리 전체 보기<span class="arrow"
+							aria-hidden="true">→</span></a>
 				</div>
 			</div>
 			<!-- 다른 칸과 같은 폭으로 (전에는 화면 끝까지) -->
@@ -442,7 +445,12 @@
 								th:href="'tel:' + ${settings['PHONE']}" th:text="${settings['PHONE']}">전화번호</a></div>
 						<div class="spec-row spec-row-long"><span class="fg-3 fs-sm">주차</span><span
 								class="fs-sm text-end" th:text="${settings['PARKING_INFO']}">주차 안내</span></div>
-						<a class="btn-outline theme-secondary mt-6" th:href="@{/location}">지도로 보기</a>
+						<!-- 길찾기 버튼 (오시는 길 페이지와 같은 조각) + 오시는 길 페이지로 가는 작은 링크 -->
+						<div class="mt-6">
+							<div th:replace="~{fragments/layout :: mapButtons}"></div>
+						</div>
+						<p class="mt-5 mb-0"><a class="arrow-link fs-sm" th:href="@{/location}">지도 크게 보기<span
+									class="arrow" aria-hidden="true">→</span></a></p>
 					</div>
 					<div class="lg:col-7">
 						<p class="eyebrow fs-sm fg-primary mb-3">이용 안내</p>

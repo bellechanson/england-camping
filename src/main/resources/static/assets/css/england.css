@@ -3244,3 +3244,49 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 		margin: 0.9rem 0;
 	}
 }
+
+
+/* ===== 메인 "더 보기" 버튼: 진한 갈색 알약 + 화살표 (12-02)
+   - 소개 더 보기 / 사이트 및 이용요금 자세히 보기 / 갤러리 전체 보기 (index.html .btn-more)
+   - 색은 요금 대표 카드와 같은 갈색. 주황은 예약하기·길찾기에만 남겨 둠
+   - 마우스를 올리면 바탕이 살짝 밝아지고 화살표가 오른쪽으로 조금 ("동작 줄이기"면 화살표 안 움직임) ===== */
+.btn-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.7rem 1.4rem;
+	border-radius: 999px;
+	background: #2f2419;
+	color: #fbf3e4;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.btn-more:hover,
+.btn-more:focus-visible {
+	background: #4a3826;
+	color: #fbf3e4;
+}
+
+.btn-more .arrow {
+	transition: transform 0.2s ease;
+}
+
+.btn-more:hover .arrow,
+.btn-more:focus-visible .arrow {
+	transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.btn-more,
+	.btn-more .arrow {
+		transition: none;
+	}
+
+	.btn-more:hover .arrow,
+	.btn-more:focus-visible .arrow {
+		transform: none;
+	}
+}
