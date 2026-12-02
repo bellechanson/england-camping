@@ -14,7 +14,7 @@ const initBookDock = () => {
     if (!bar || !dock) return
 
     // 바가 "위로" 지나갔을 때만 작은 바를 붙임 (boundingClientRect.top < 0)
-    // → 예약 바가 아직 화면 아래에 있는 첫 화면에서는 안 붙음 (12-02, 예약 바를 사진 아래로 내리면서)
+    // → 예약 바가 아직 화면 아래쪽에 있는 첫 화면에서는 안 붙음
     new IntersectionObserver(
         ([entry]) => dock.classList.toggle('is-docked',
             !entry.isIntersecting && entry.boundingClientRect.top < 0),
@@ -28,7 +28,39 @@ const initBookDock = () => {
     })
 }
 
+/* 메인 예약 바 접기·펼치기 (12-02)
+   - 맨 위(40px 안쪽)면 접힘(한 줄), 조금이라도 내리면 펼침, 다시 맨 위로 오면 접힘
+   - 한 줄을 눌러서 연 경우엔 맨 위로 돌아와도 안 접음
+   - 접혔을 때는 안쪽 예약처 링크로 Tab 이동이 안 되게 inert */
+const initBookFold = () => {
+    const wrap = document.querySelector('.book-bar-wrap')
+    const summary = wrap?.querySelector('.book-summary')
+    const more = document.getElementById('bookMore')
+    if (!wrap || !summary || !more) return
+
+    let keepOpen = false
+
+    const setFolded = (folded) => {
+        wrap.classList.toggle('is-folded', folded)
+        more.inert = folded
+        summary.setAttribute('aria-expanded', String(!folded))
+    }
+
+    const update = () => setFolded(!keepOpen && window.scrollY < 40)
+
+    summary.addEventListener('click', () => {
+        keepOpen = true
+        update()
+        // 한 줄이 사라지니까 키보드 사용자는 첫 예약처 로고로 이동
+        more.querySelector('a')?.focus({ preventScroll: true })
+    })
+
+    window.addEventListener('scroll', update, { passive: true })
+    update()
+}
+
 onReady(() => {
     initBase()
     initBookDock()
+    initBookFold()
 })

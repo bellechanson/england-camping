@@ -1986,19 +1986,110 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	}
 }
 
-
-/* ===== 메인 예약 바: 사진에 걸치지 않고 사진 바로 아래에 (12-02)
-   - 템플릿(style.css)은 바를 사진 아래쪽에 반쯤 걸쳐 둠(margin-top 음수)
-     → 첫 화면 끝에서 잘려 어중간하게 보여서, 사진이 끝난 뒤에 바가 나오게 함
-   - 사진 아래쪽에 바 자리로 비워 두던 큰 여백도 줄임 (글자가 너무 위로 떠 보이지 않게)
-   - PC·폰 공통 ===== */
-.book-bar-wrap {
-	margin-top: 0;
-	padding-top: 2rem;
+/* ===== 메인 예약 바 접기·펼치기 (12-02)
+   - 카드 위치·모양은 템플릿(style.css) 그대로: 사진 아래쪽에 반쯤 걸친 카드
+   - 맨 위(첫 화면)에서는 얇은 알약 한 줄(.book-summary)로 접혀 있다가
+     조금 내리거나 한 줄을 누르면 카드로 펼쳐짐 (main.js initBookFold 가 is-folded 를 붙였다 뗌)
+   - 펼친 내용은 grid 0fr ↔ 1fr 로 높이를 부드럽게 바꿈
+   - PC·폰 공통, "동작 줄이기" 설정이면 움직임 없이 바로 바뀜 ===== */
+.book-bar {
+	transition: max-width 0.45s ease, padding 0.45s ease, border-radius 0.45s ease;
 }
 
-.stay {
-	padding-bottom: clamp(3rem, 7vw, 5rem);
+.book-bar-wrap.is-folded .book-bar {
+	max-width: 30rem;
+	padding: 0.35rem;
+	border-radius: 999px;
+}
+
+/* 접힌 한 줄: 평소엔 숨김, 접혔을 때만 보임 */
+.book-summary {
+	display: none;
+	width: 100%;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	padding: 0.55rem 1rem;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+
+.book-bar-wrap.is-folded .book-summary {
+	display: flex;
+}
+
+.book-summary b {
+	font-weight: 700;
+}
+
+.book-summary-dot {
+	color: var(--bs-fg-3);
+}
+
+.book-summary-go {
+	color: var(--bs-primary-base);
+	font-weight: 600;
+}
+
+.book-summary:hover .book-summary-go {
+	text-decoration: underline;
+}
+
+/* 펼친 내용: 접히면 높이 0 + 투명 */
+.book-more {
+	display: grid;
+	grid-template-rows: 1fr;
+	transition: grid-template-rows 0.45s ease, opacity 0.3s ease;
+}
+
+.book-more-inner {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.book-bar-wrap.is-folded .book-more {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.book-bar,
+	.book-more {
+		transition: none;
+	}
+}
+
+
+/* 폰: 접힌 한 줄을 왼쪽에 붙이고 글자 폭만큼만 → 오른쪽 아래 영국이(+ 안내 알약)와 안 겹치게
+   "입실 13:00"은 숨기고 "예약하기" → "예약" 으로 줄임. 펼치면 카드는 원래대로 화면 폭 */
+@media (width < 768px) {
+	.book-bar-wrap.is-folded .book-bar {
+		max-width: none;
+		width: fit-content;
+		margin-inline: 0 auto;
+	}
+
+	/* 접혀서 안 보이는 카드 내용의 폭이 "글자만큼 폭" 계산에 끼지 않게 (안 넣으면 알약이 화면 폭으로 커짐) */
+	.book-bar-wrap.is-folded .book-more {
+		contain: inline-size;
+	}
+
+	.book-summary {
+		font-size: 0.88rem;
+		gap: 0.25rem 0.45rem;
+		padding: 0.5rem 0.8rem;
+	}
+
+	.book-summary-in,
+	.book-summary-long {
+		display: none;
+	}
 }
 
 /* ===== 페이지 넘어갈 때 부드럽게 (브라우저 View Transitions)

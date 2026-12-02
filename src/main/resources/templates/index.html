@@ -33,36 +33,54 @@
 	<!-- ===== 2. 예약 바 =====
      템플릿의 날짜 선택 대신: 이용 시간 + 요금 + 예약처 버튼
      id="bookBar" 는 main.js가 "스크롤하면 위에 붙는 바"를 만들 때 쓰므로 그대로 둔다 -->
-	<div class="book-bar-wrap" id="book">
+	<div class="book-bar-wrap is-folded" id="book">
 		<div class="book-bar" id="bookBar">
-			<div class="book-grid">
-				<div class="book-field">
-					<p class="form-label">체크인</p>
-					<p class="book-value" th:text="${settings['CHECK_IN']}">13:00</p>
-				</div>
-				<div class="book-field">
-					<p class="form-label">체크아웃</p>
-					<p class="book-value" th:text="${settings['CHECK_OUT']}">12:00</p>
-				</div>
-				<div class="book-field">
-					<p class="form-label">1박 요금</p>
-					<p class="book-value"
-						th:text="${mainType != null and mainType.normalPrice != null} ? ${#numbers.formatInteger(mainType.normalPrice, 1, 'COMMA')} + '원~' : '전화 문의'">
-						50,000원~</p>
-				</div>
-				<div class="book-field">
-					<p class="form-label">매너타임</p>
-					<p class="book-value" th:text="${settings['MANNER_TIME']}">22:30 ~ 07:00</p>
-				</div>
-				<div class="book-field">
-					<p class="form-label">예약하기</p>
-					<div th:replace="~{fragments/layout :: reserveLogos}"></div>
-					<!-- 예약처 주소가 하나도 없으면 전화 버튼 -->
-					<a th:if="${#lists.isEmpty(reserveLinks)}" class="btn-outline theme-secondary"
-						th:href="'tel:' + ${settings['PHONE']}">전화 예약</a>
+			<!-- 접힌 한 줄 (12-02): 맨 위에 있을 때만 보임. 누르거나 조금 내리면 아래 카드로 펼쳐짐
+	 		     접기·펼치기는 main.js initBookFold, 모양은 england.css "예약 바 접기·펼치기" -->
+			<button type="button" class="book-summary" aria-controls="bookMore" aria-expanded="false">
+				<!-- book-summary-in: 폰에서는 숨김 (영국이 자리 비우려고 한 줄을 짧게) -->
+				<span class="book-summary-in">입실 <b th:text="${settings['CHECK_IN']}">13:00</b></span>
+				<span class="book-summary-dot book-summary-in" aria-hidden="true">·</span>
+				<span>1박 <b
+						th:text="${mainType != null and mainType.normalPrice != null} ? ${#numbers.formatInteger(mainType.normalPrice, 1, 'COMMA')} + '원~' : '전화 문의'">50,000원~</b></span>
+				<span class="book-summary-dot" aria-hidden="true">·</span>
+				<span class="book-summary-go">예약<span class="book-summary-long">하기</span> <span
+						aria-hidden="true">⌄</span></span>
+			</button>
+
+			<!-- 펼친 내용: 이용 시간 + 요금 + 예약처 버튼 -->
+			<div class="book-more" id="bookMore">
+				<div class="book-more-inner">
+					<div class="book-grid">
+						<div class="book-field">
+							<p class="form-label">체크인</p>
+							<p class="book-value" th:text="${settings['CHECK_IN']}">13:00</p>
+						</div>
+						<div class="book-field">
+							<p class="form-label">체크아웃</p>
+							<p class="book-value" th:text="${settings['CHECK_OUT']}">12:00</p>
+						</div>
+						<div class="book-field">
+							<p class="form-label">1박 요금</p>
+							<p class="book-value"
+								th:text="${mainType != null and mainType.normalPrice != null} ? ${#numbers.formatInteger(mainType.normalPrice, 1, 'COMMA')} + '원~' : '전화 문의'">
+								50,000원~</p>
+						</div>
+						<div class="book-field">
+							<p class="form-label">매너타임</p>
+							<p class="book-value" th:text="${settings['MANNER_TIME']}">22:30 ~ 07:00</p>
+						</div>
+						<div class="book-field">
+							<p class="form-label">예약하기</p>
+							<div th:replace="~{fragments/layout :: reserveLogos}"></div>
+							<!-- 예약처 주소가 하나도 없으면 전화 버튼 -->
+							<a th:if="${#lists.isEmpty(reserveLinks)}" class="btn-outline theme-secondary"
+								th:href="'tel:' + ${settings['PHONE']}">전화 예약</a>
+						</div>
+					</div>
+					<p class="fs-xs fg-3 mb-0 mt-4">예약은 네이버 · 캠핏 · 땡큐캠핑에서 받습니다. 장박은 전화로 먼저 상담해 주세요.</p>
 				</div>
 			</div>
-			<p class="fs-xs fg-3 mb-0 mt-4">예약은 네이버 · 캠핏 · 땡큐캠핑에서 받습니다. 장박은 전화로 먼저 상담해 주세요.</p>
 		</div>
 	</div>
 
