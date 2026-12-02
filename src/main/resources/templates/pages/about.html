@@ -23,7 +23,7 @@
 				</p>
 
 				<div class="about-row" th:each="paragraph, st : ${introParagraphs}" th:if="${!st.first}"
-					th:with="slot=${st.index == 1 ? 'ABOUT_MAIN' : (st.index == 2 ? 'ABOUT_SUB1' : (st.index == 3 ? 'ABOUT_SUB2' : null))}, p=${slot != null ? slotPhotos[slot] : null}"
+					th:with="slot=${st.index == 1 ? 'ABOUT_MAIN' : (st.index == 2 ? 'ABOUT_SUB1' : (st.index == 3 ? 'ABOUT_SUB2' : null))}, p=${slot != null ? slotPhotos.get(slot) : null}"
 					th:classappend="${slot == null} ? 'is-text-only'">
 					<div class="about-row-photo" th:if="${slot != null}">
 						<div class="ph ph-4x3 rounded-4">
