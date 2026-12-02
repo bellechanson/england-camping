@@ -13,8 +13,11 @@ const initBookDock = () => {
     const dock = document.getElementById('bookDock')
     if (!bar || !dock) return
 
+    // 바가 "위로" 지나갔을 때만 작은 바를 붙임 (boundingClientRect.top < 0)
+    // → 예약 바가 아직 화면 아래에 있는 첫 화면에서는 안 붙음 (12-02, 예약 바를 사진 아래로 내리면서)
     new IntersectionObserver(
-        ([entry]) => dock.classList.toggle('is-docked', !entry.isIntersecting),
+        ([entry]) => dock.classList.toggle('is-docked',
+            !entry.isIntersecting && entry.boundingClientRect.top < 0),
         { rootMargin: '-80px 0px 0px 0px', threshold: 0 },
     ).observe(bar)
 

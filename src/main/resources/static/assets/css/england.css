@@ -1986,6 +1986,21 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	}
 }
 
+
+/* ===== 메인 예약 바: 사진에 걸치지 않고 사진 바로 아래에 (12-02)
+   - 템플릿(style.css)은 바를 사진 아래쪽에 반쯤 걸쳐 둠(margin-top 음수)
+     → 첫 화면 끝에서 잘려 어중간하게 보여서, 사진이 끝난 뒤에 바가 나오게 함
+   - 사진 아래쪽에 바 자리로 비워 두던 큰 여백도 줄임 (글자가 너무 위로 떠 보이지 않게)
+   - PC·폰 공통 ===== */
+.book-bar-wrap {
+	margin-top: 0;
+	padding-top: 2rem;
+}
+
+.stay {
+	padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+
 /* ===== 페이지 넘어갈 때 부드럽게 (브라우저 View Transitions)
    - 이전 화면은 살짝 왼쪽으로 밀리며 사라지고, 새 화면은 오른쪽에서 들어오며 나타남
    - 크롬·엣지·삼성 인터넷·최신 사파리에서 동작, 지원 안 하는 브라우저는 그냥 기존처럼 넘어감
