@@ -27,7 +27,26 @@
 				<!-- 지금 탭의 항목만 저장 -->
 				<form th:action="@{/admin/settings/{tab}(tab=${group.name()})}" method="post" class="vstack gap-5"
 					novalidate>
-
+					<!-- 메인 첫 화면 미리보기 (12-04, 소개 탭만): 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 세 칸 오른쪽
+					     바탕 = 사진 관리의 메인 큰 사진 1, 글 = 지금 입력칸 (아래 스크립트가 바로 바꿈)
+					     PC 넓은 화면에서만 보이고, 폰은 버튼 → #heroPreviewDialog 팝업 -->
+					<aside class="hero-preview" th:if="${group.name() == 'INTRO'}">
+						<p class="intro-preview-title">메인 첫 화면 미리보기<span>글을 고치면 바로 바뀝니다</span></p>
+						<div class="hero-preview-stage" th:with="hp=${slotPhotos.get('HERO')}">
+							<img th:if="${hp != null}" th:src="@{${hp.thumbUrl}}" alt="">
+							<span class="hp-shade" aria-hidden="true"></span>
+							<span class="hp-name" data-hp="CAMP_NAME" th:text="${values['CAMP_NAME']}">잉글랜드 캠핑장</span>
+							<span class="hp-copy">
+								<span class="hp-title" data-hp="INTRO_TITLE" th:text="${values['INTRO_TITLE']}">메인
+									제목</span>
+								<span class="hp-sub" data-hp="HERO_SUBTITLE"
+									th:text="${values['HERO_SUBTITLE']}">부제목</span>
+							</span>
+						</div>
+						<p class="intro-preview-foot">사진은 <a th:href="@{/admin/photos}">사진 관리</a>의 '메인 큰 사진 1'입니다. 첫
+							화면에서는 큰
+							사진 1~4가 5초마다 바뀝니다.</p>
+					</aside>
 					<!-- 그림 항목(FEATURE_n_ICON)은 칸을 따로 안 만들고, 특징 글 칸(FEATURE_n) 이름 줄 오른쪽에 "이모티콘 →"로 붙임 -->
 					<div class="form-field" th:each="key : ${group.keys}" th:unless="${key.icon}"
 						th:classappend="${#strings.startsWith(key.name(), 'FEATURE_')} ? 'is-feature' : (${key.name() == 'INTRO_BODY'} ? 'is-intro-body' : '')">
@@ -85,6 +104,10 @@
 						<button type="button" class="intro-preview-open btn-outline theme-secondary btn-sm"
 							th:if="${key.name() == 'INTRO_BODY'}" data-bs-toggle="dialog"
 							data-bs-target="#introPreviewDialog">소개 페이지 미리보기 →</button>
+						<!-- 폰(좁은 화면)에서만: 메인 첫 화면 미리보기 버튼 (메인 부제목 칸 아래) → #heroPreviewDialog -->
+						<button type="button" class="hero-preview-open btn-outline theme-secondary btn-sm"
+							th:if="${key.name() == 'HERO_SUBTITLE'}" data-bs-toggle="dialog"
+							data-bs-target="#heroPreviewDialog">메인 첫 화면 미리보기 →</button>
 						<p class="field-hint" th:if="${key.name() == 'RULES'}">한 줄에 규칙 하나씩 적어 주세요.</p>
 						<p class="field-hint" th:if="${#strings.startsWith(key.name(), 'FEATURE_')}">메인 화면 "캠핑장 소개"에 그림과
 							함께 나오는 짧은 말입니다. 10자 안팎이 보기 좋습니다. 비워 두면 그 칸은 안 보입니다.
@@ -110,6 +133,26 @@
 	</main>
 
 	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+	<!-- 메인 첫 화면 미리보기 팝업 (12-04, 소개 탭만): 폰에서 버튼으로 열기. 폰 첫 화면처럼 세로로 -->
+	<dialog class="dialog" id="heroPreviewDialog" aria-labelledby="heroPreviewDialogTitle"
+		th:if="${group.name() == 'INTRO'}">
+		<div class="dialog-header">
+			<h5 class="dialog-title" id="heroPreviewDialogTitle">메인 첫 화면 미리보기</h5>
+			<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
+		</div>
+		<div class="dialog-body">
+			<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
+			<div class="hero-preview-stage" th:with="hp=${slotPhotos.get('HERO')}">
+				<img th:if="${hp != null}" th:src="@{${hp.thumbUrl}}" alt="">
+				<span class="hp-shade" aria-hidden="true"></span>
+				<span class="hp-name" data-hp="CAMP_NAME" th:text="${values['CAMP_NAME']}">잉글랜드 캠핑장</span>
+				<span class="hp-copy">
+					<span class="hp-title" data-hp="INTRO_TITLE" th:text="${values['INTRO_TITLE']}">메인 제목</span>
+					<span class="hp-sub" data-hp="HERO_SUBTITLE" th:text="${values['HERO_SUBTITLE']}">부제목</span>
+				</span>
+			</div>
+		</div>
+	</dialog>
 	<!-- 소개 본문 미리보기 팝업 (12-04, 소개 탭에서만): 폰에서 버튼으로 열기
 	     PC 오른쪽 미리보기와 같은 내용, 다만 글을 자르지 않고 전부 보여 줌 (is-full) -->
 	<dialog class="dialog" id="introPreviewDialog" aria-labelledby="introPreviewDialogTitle"
@@ -262,6 +305,28 @@
 			}
 			area.addEventListener('input', renderAll);
 			renderAll();
+		})();
+	</script>
+	<!-- 메인 첫 화면 미리보기 (12-04): 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 칸을 고치면
+	     오른쪽 미리보기 + 폰 팝업의 글자를 바로 바꿈 (비우면 '(비어 있음)' 흐리게) -->
+	<script>
+		(function () {
+			['CAMP_NAME', 'INTRO_TITLE', 'HERO_SUBTITLE'].forEach(function (key) {
+				const input = document.getElementById(key);
+				const targets = document.querySelectorAll('[data-hp="' + key + '"]');
+				if (!input || !targets.length) {
+					return;
+				}
+				function update() {
+					const v = input.value.trim();
+					targets.forEach(function (t) {
+						t.textContent = v || '(비어 있음)';
+						t.classList.toggle('is-empty', !v);
+					});
+				}
+				input.addEventListener('input', update);
+				update();
+			});
 		})();
 	</script>
 </body>
