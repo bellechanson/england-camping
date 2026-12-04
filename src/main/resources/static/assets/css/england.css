@@ -3503,3 +3503,94 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	width: 1rem;
 	height: 1rem;
 }
+
+/* ===== 관리자 공지 목록 다듬기 (12-04, A안) =====
+   - 제목: 주황 밑줄 링크 → 진한 글씨, 마우스 올릴 때만 밑줄
+   - 끝난 공지: 줄 바탕을 살짝 회색 + 제목 흐리게
+   - 삭제: 글자 → 빨간 테두리 버튼 (수정 버튼과 크기 맞춤)
+   - 페이지 번호: 가운데, 이전/다음, 지금 페이지는 갈색
+   손님 공지 목록(.pager)은 그대로 — admin-pager 붙은 곳만 바뀜 */
+.notice-admin-table .notice-admin-title {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.notice-admin-table .notice-admin-title:hover,
+.notice-admin-table .notice-admin-title:focus-visible {
+	color: color-mix(in oklch, var(--brand) 80%, #000);
+	text-decoration: underline;
+}
+
+.notice-admin-table tr.is-ended {
+	background: color-mix(in oklch, var(--bs-border-color) 35%, transparent);
+}
+
+.notice-admin-table tr.is-ended .notice-admin-title {
+	color: var(--bs-fg-3);
+	font-weight: 400;
+}
+
+.notice-admin-table .btn-delete,
+.notice-admin-table .btn-delete:hover,
+.notice-admin-table .btn-delete:focus-visible {
+	color: #b42318;
+	border-color: color-mix(in oklch, #b42318 40%, transparent);
+}
+
+.notice-admin-table .btn-delete:hover,
+.notice-admin-table .btn-delete:focus-visible {
+	background: color-mix(in oklch, #b42318 8%, transparent);
+}
+
+/* 수정·삭제 버튼 사이 간격 */
+.notice-admin-table .actions .btn-sm+.btn-sm {
+	margin-left: 0.35rem;
+}
+
+.admin-pager {
+	justify-content: center;
+}
+
+.admin-pager a:hover {
+	background: color-mix(in oklch, var(--brand) 10%, transparent);
+}
+
+.admin-pager .is-current {
+	background: #2f2419;
+	color: #fbf3e4;
+}
+
+.admin-pager .is-disabled {
+	color: var(--bs-fg-3);
+	opacity: 0.5;
+}
+
+/* 폰: 끝난 공지 회색 바탕이 글자에 딱 붙지 않게 양옆 여백 */
+@media (max-width: 767.98px) {
+	.notice-admin-table tr.is-ended {
+		padding-inline: 0.5rem;
+	}
+}
+
+/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
+
+/* ===== 관리자 주 버튼: 주황 → 진한 갈색 알약 (12-04) =====
+   - 관리자 화면(admin-main), 위쪽 메뉴의 비밀번호 창(admin-header), 로그인(login-wrap) 안의
+     꽉 찬 주황 버튼(btn-solid theme-primary)만 바뀜 → HTML은 그대로
+   - 손님 화면 예약하기 등 주황 버튼은 영향 없음 (주황 = 예약·길찾기 전용 규칙 유지)
+   - 색은 손님 화면 "더 보기" 버튼, 관리자 페이지 번호와 같은 갈색
+   - Bootstrap 6 버튼은 변수로 색을 정해서, 변수만 갈색으로 바꿔 줌 (누를 때 색도 자동으로 따라감) */
+.admin-main .btn-solid.theme-primary,
+.admin-header .btn-solid.theme-primary,
+.login-wrap .btn-solid.theme-primary {
+	--bs-theme-bg: #2f2419;
+	--bs-theme-contrast: #fbf3e4;
+	--bs-theme-focus-ring: color-mix(in oklch, #2f2419 35%, transparent);
+	--bs-btn-hover-bg: #4a3826;
+	--bs-btn-hover-color: #fbf3e4;
+	--bs-btn-hover-border-color: #4a3826;
+	border-radius: 999px;
+	padding-inline: 1.2rem;
+	font-weight: 500;
+}

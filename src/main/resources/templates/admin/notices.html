@@ -68,13 +68,14 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr th:each="n : ${page.content}">
+						<!-- 기간이 끝난 공지는 줄 전체를 흐리게 (is-ended) -->
+						<tr th:each="n : ${page.content}" th:classappend="${n.ended} ? 'is-ended'">
 							<td>
 								<!-- 고정 / 분류 / 종료 배지 (NEW는 관리자 화면엔 안 붙음) -->
 								<th:block th:replace="~{fragments/layout :: noticeBadges(${n})}"></th:block>
 								<!-- 손님이 보는 화면으로 (새 창) -->
-								<a th:href="@{/notice/{id}(id=${n.id})}" target="_blank" rel="noopener"
-									th:text="${n.title}">제목</a>
+								<a class="notice-admin-title" th:href="@{/notice/{id}(id=${n.id})}" target="_blank"
+									rel="noopener" th:text="${n.title}">제목</a>
 								<!-- 게시 기간 (입력했을 때만) -->
 								<div class="fs-sm fg-3 mt-1" th:if="${n.periodText != null}"
 									th:text="'기간 ' + ${n.periodText}">기간</div>
@@ -90,20 +91,26 @@
 								<a class="btn-outline theme-secondary btn-sm"
 									th:href="@{/admin/notices/{id}/edit(id=${n.id})}">수정</a>
 								<!-- 바로 지우지 않고 아래 확인 창을 띄움 -->
-								<button type="button" class="btn-text btn-sm" data-bs-toggle="dialog"
-									th:attr="data-bs-target=${'#delete-' + n.id}">삭제</button>
+								<button type="button" class="btn-outline theme-secondary btn-sm btn-delete"
+									data-bs-toggle="dialog" th:attr="data-bs-target=${'#delete-' + n.id}">삭제</button>
 							</td>
 						</tr>
 					</tbody>
 				</table>
 
 				<!-- 페이지 번호 (2페이지 이상일 때만) -->
-				<nav class="pager mt-5" aria-label="페이지" th:if="${page.totalPages > 1}">
+				<!-- 페이지 번호 (2페이지 이상일 때만): ‹ 이전  1 2 3  다음 ›
+				     첫 페이지면 "이전", 마지막 페이지면 "다음"이 흐리게 (눌리지 않음) -->
+				<nav class="pager admin-pager mt-5" aria-label="페이지" th:if="${page.totalPages > 1}">
+					<a th:if="${page.hasPrevious()}" th:href="@{/admin/notices(page=${page.number - 1})}">‹ 이전</a>
+					<span class="is-disabled" th:unless="${page.hasPrevious()}">‹ 이전</span>
 					<th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
 						<span class="is-current" th:if="${i == page.number}" th:text="${i + 1}">1</span>
 						<a th:unless="${i == page.number}" th:href="@{/admin/notices(page=${i})}"
 							th:text="${i + 1}">2</a>
 					</th:block>
+					<a th:if="${page.hasNext()}" th:href="@{/admin/notices(page=${page.number + 1})}">다음 ›</a>
+					<span class="is-disabled" th:unless="${page.hasNext()}">다음 ›</span>
 				</nav>
 			</section>
 
