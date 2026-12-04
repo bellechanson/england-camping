@@ -675,15 +675,7 @@ body:has(.site-banner) .sub-head {
 	text-overflow: ellipsis;
 }
 
-/* 고치기 팝업 */
-.photo-edit-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-}
-
+/* 사진 고치기 팝업: 맨 아래 "이 사진 삭제" (펼쳐서 확인, 빨간 버튼은 .admin-main .btn-delete) */
 .photo-delete {
 	padding-top: 1rem;
 	border-top: 1px solid var(--bs-border-color);
@@ -693,18 +685,6 @@ body:has(.site-banner) .sub-head {
 	color: #b42318;
 	font-size: 0.9rem;
 	cursor: pointer;
-}
-
-.photo-delete .btn-delete,
-.photo-delete .btn-delete:hover,
-.photo-delete .btn-delete:focus-visible {
-	color: #b42318;
-	border-color: color-mix(in oklch, #b42318 40%, transparent);
-}
-
-.photo-delete .btn-delete:hover,
-.photo-delete .btn-delete:focus-visible {
-	background: color-mix(in oklch, #b42318 8%, transparent);
 }
 
 /* ===== 관리자: 설정 / 요금 / 사이트 관리 ===== */
@@ -3614,12 +3594,108 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	height: 1rem;
 }
 
-/* ===== 관리자 공지 목록 다듬기 (12-04, A안) =====
-   - 제목: 주황 밑줄 링크 → 진한 글씨, 마우스 올릴 때만 밑줄
-   - 끝난 공지: 줄 바탕을 살짝 회색 + 제목 흐리게
-   - 삭제: 글자 → 빨간 테두리 버튼 (수정 버튼과 크기 맞춤)
-   - 페이지 번호: 가운데, 이전/다음, 지금 페이지는 갈색
-   손님 공지 목록(.pager)은 그대로 — admin-pager 붙은 곳만 바뀜 */
+/* =====================================================================
+   관리자 화면 다듬기 (12-04) — 공지 목록 / 버튼 색 / 사진 관리 / 글·링크 설정 미리보기
+   색 규칙: 관리자 버튼·고른 탭 = 진한 갈색(#2f2419), 지우기 = 빨강(#b42318)
+   손님 화면의 주황(예약하기·길찾기)은 건드리지 않음 (전부 .admin-main 등 관리자 안에서만)
+   ===================================================================== */
+
+/* ----- 관리자 버튼 -----
+   꽉 찬 버튼(저장·올리기·새 공지 쓰기·로그인 등): 주황 → 진한 갈색 알약
+   (Bootstrap 6 버튼은 변수로 색을 정해서 변수만 바꿈 → 누를 때 색도 자동으로 따라감)
+   비밀번호 창(admin-header), 로그인(login-wrap)도 같이 */
+.admin-main .btn-solid.theme-primary,
+.admin-header .btn-solid.theme-primary,
+.login-wrap .btn-solid.theme-primary {
+	--bs-theme-bg: #2f2419;
+	--bs-theme-contrast: #fbf3e4;
+	--bs-theme-focus-ring: color-mix(in oklch, #2f2419 35%, transparent);
+	--bs-btn-hover-bg: #4a3826;
+	--bs-btn-hover-color: #fbf3e4;
+	--bs-btn-hover-border-color: #4a3826;
+	border-radius: 999px;
+	padding-inline: 1.2rem;
+	font-weight: 500;
+}
+
+/* 테두리 버튼(수정·자리 비우기·자리에 넣기 등): 회색 네모 → 갈색 테두리 알약
+   위쪽 메뉴의 홈페이지/로그아웃/비밀번호 버튼은 admin-main 밖이라 그대로 */
+.admin-main .btn-outline.theme-secondary:not(.btn-delete) {
+	--bs-btn-color: #2f2419;
+	--bs-btn-border-color: color-mix(in oklch, #2f2419 35%, transparent);
+	--bs-btn-hover-color: #2f2419;
+	--bs-btn-hover-bg: color-mix(in oklch, #2f2419 8%, transparent);
+	--bs-btn-hover-border-color: #2f2419;
+	color: #2f2419;
+	border-color: color-mix(in oklch, #2f2419 35%, transparent);
+	border-radius: 999px;
+	padding-inline: 0.9rem;
+}
+
+/* 지우기 버튼(공지 삭제, 사진 "네, 삭제합니다"): 빨간 테두리 알약 */
+.admin-main .btn-delete,
+.admin-main .btn-delete:hover,
+.admin-main .btn-delete:focus-visible {
+	color: #b42318;
+	border-color: color-mix(in oklch, #b42318 40%, transparent);
+}
+
+.admin-main .btn-delete {
+	border-radius: 999px;
+	padding-inline: 0.9rem;
+}
+
+.admin-main .btn-delete:hover,
+.admin-main .btn-delete:focus-visible {
+	background: color-mix(in oklch, #b42318 8%, transparent);
+}
+
+/* ----- 관리자 탭·분류 버튼 (갈색 알약, 고른 것은 꽉 찬 갈색) -----
+   글/링크 설정 탭: 손님 갤러리 탭(gallery-tabs)을 같이 쓰는데 관리자 화면에서만 갈색 (손님 갤러리는 주황 그대로)
+   사진 관리 "분류별로 보기" 버튼도 같은 모양 */
+.admin-main .gallery-tabs a {
+	color: #2f2419;
+	transition: background-color 0.15s ease;
+}
+
+.photo-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-bottom: 1rem;
+}
+
+.photo-filter-btn {
+	padding: 0.35rem 0.9rem;
+	border: 1px solid var(--bs-border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+.admin-main .gallery-tabs a:hover,
+.photo-filter-btn:hover {
+	background: color-mix(in oklch, #2f2419 6%, transparent);
+}
+
+.admin-main .gallery-tabs a.is-current,
+.photo-filter-btn.is-active {
+	background: #2f2419;
+	border-color: #2f2419;
+	color: #fbf3e4;
+}
+
+.photo-filter-count {
+	margin-left: 0.3rem;
+	font-size: 0.8rem;
+	opacity: 0.7;
+}
+
+/* ----- 공지 목록 -----
+   제목: 진한 글씨(마우스 올릴 때만 밑줄) / 끝난 공지: 회색 바탕 + 흐린 제목
+   페이지 번호: 가운데 + 이전/다음, 지금 페이지 갈색 (손님 공지 목록 .pager 는 그대로) */
 .notice-admin-table .notice-admin-title {
 	color: inherit;
 	font-weight: 600;
@@ -3639,18 +3715,6 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 .notice-admin-table tr.is-ended .notice-admin-title {
 	color: var(--bs-fg-3);
 	font-weight: 400;
-}
-
-.notice-admin-table .btn-delete,
-.notice-admin-table .btn-delete:hover,
-.notice-admin-table .btn-delete:focus-visible {
-	color: #b42318;
-	border-color: color-mix(in oklch, #b42318 40%, transparent);
-}
-
-.notice-admin-table .btn-delete:hover,
-.notice-admin-table .btn-delete:focus-visible {
-	background: color-mix(in oklch, #b42318 8%, transparent);
 }
 
 /* 수정·삭제 버튼 사이 간격 */
@@ -3683,104 +3747,12 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	}
 }
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
-
-/* ===== 관리자 주 버튼: 주황 → 진한 갈색 알약 (12-04) =====
-   - 관리자 화면(admin-main), 위쪽 메뉴의 비밀번호 창(admin-header), 로그인(login-wrap) 안의
-     꽉 찬 주황 버튼(btn-solid theme-primary)만 바뀜 → HTML은 그대로
-   - 손님 화면 예약하기 등 주황 버튼은 영향 없음 (주황 = 예약·길찾기 전용 규칙 유지)
-   - 색은 손님 화면 "더 보기" 버튼, 관리자 페이지 번호와 같은 갈색
-   - Bootstrap 6 버튼은 변수로 색을 정해서, 변수만 갈색으로 바꿔 줌 (누를 때 색도 자동으로 따라감) */
-.admin-main .btn-solid.theme-primary,
-.admin-header .btn-solid.theme-primary,
-.login-wrap .btn-solid.theme-primary {
-	--bs-theme-bg: #2f2419;
-	--bs-theme-contrast: #fbf3e4;
-	--bs-theme-focus-ring: color-mix(in oklch, #2f2419 35%, transparent);
-	--bs-btn-hover-bg: #4a3826;
-	--bs-btn-hover-color: #fbf3e4;
-	--bs-btn-hover-border-color: #4a3826;
-	border-radius: 999px;
-	padding-inline: 1.2rem;
-	font-weight: 500;
-}
-
-/* 폰: 사진 목록 한 줄에 3장, 분류 글자는 숨김(사진이 작아서) — 팝업에서 보임 */
-@media (max-width: 575.98px) {
-	.photo-tile-grid {
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.4rem;
-	}
-
-	.photo-tile-cat {
-		display: none;
-	}
-}
-
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
-
-/* 관리자 사진 목록: 분류별로 보기 버튼 (12-04) — 고른 것은 갈색 알약 */
-.photo-filter {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.4rem;
-	margin-bottom: 1rem;
-}
-
-.photo-filter-btn {
-	padding: 0.35rem 0.9rem;
-	border: 1px solid var(--bs-border-color);
-	border-radius: 999px;
-	background: transparent;
-	color: inherit;
-	font-size: 0.9rem;
-	cursor: pointer;
-}
-
-.photo-filter-btn:hover {
-	background: color-mix(in oklch, #2f2419 6%, transparent);
-}
-
-.photo-filter-btn.is-active {
-	background: #2f2419;
-	border-color: #2f2419;
-	color: #fbf3e4;
-}
-
-.photo-filter-count {
-	margin-left: 0.3rem;
-	font-size: 0.8rem;
-	opacity: 0.7;
-}
-
+/* ----- 사진 관리: 분류로 거르기 + 끌어서 순서 바꾸기 ----- */
 /* 걸러진 사진 숨기기 (photo-tile 이 display:block 이라 hidden 이 안 먹어서 따로) */
 .photo-tile[hidden] {
 	display: none;
 }
 
-/* ===== 관리자 테두리 버튼: 회색 네모 → 갈색 테두리 알약 (12-04) =====
-   꽉 찬 갈색 버튼(저장·올리기)과 한 세트로 보이게.
-   자리 비우기, 공지 수정, 사진 팝업 앞으로/뒤로·자리에 넣기 등 관리자 본문 전부.
-   빨간 삭제 버튼(.btn-delete)은 빼고, 위쪽 메뉴의 홈페이지/로그아웃/비밀번호 버튼도 그대로 */
-.admin-main .btn-outline.theme-secondary:not(.btn-delete) {
-	--bs-btn-color: #2f2419;
-	--bs-btn-border-color: color-mix(in oklch, #2f2419 35%, transparent);
-	--bs-btn-hover-color: #2f2419;
-	--bs-btn-hover-bg: color-mix(in oklch, #2f2419 8%, transparent);
-	--bs-btn-hover-border-color: #2f2419;
-	color: #2f2419;
-	border-color: color-mix(in oklch, #2f2419 35%, transparent);
-	border-radius: 999px;
-	padding-inline: 0.9rem;
-}
-
-/* 빨간 삭제 버튼도 모양만 알약으로 맞춤 (색은 빨강 그대로) */
-.admin-main .btn-delete {
-	border-radius: 999px;
-	padding-inline: 0.9rem;
-}
-
-/* ===== 관리자 사진 목록: 끌어서 순서 바꾸기 (12-04) ===== */
 /* 폰에서 꾹 누를 때 글자 선택·이미지 메뉴 안 뜨게, 사진 자체는 안 끌리게 */
 .photo-tile {
 	touch-action: manipulation;
@@ -3840,26 +3812,25 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	color: #fff;
 }
 
-/* ===== 관리자 글/링크 설정 탭 (12-04) =====
-   손님 갤러리 탭(gallery-tabs)을 같이 쓰는데, 관리자 화면에서만 갈색으로
-   (사진 관리 "분류별로 보기" 버튼과 같은 모양). 손님 갤러리는 주황 그대로 */
-.admin-main .gallery-tabs a {
-	color: #2f2419;
-	transition: background-color 0.15s ease;
+/* 폰: 사진 목록 한 줄에 3장, 분류 글자는 숨김(사진이 작아서) — 팝업에서 보임 */
+@media (max-width: 575.98px) {
+	.photo-tile-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.4rem;
+	}
+
+	.photo-tile-cat {
+		display: none;
+	}
 }
 
-.admin-main .gallery-tabs a:hover {
-	background: color-mix(in oklch, #2f2419 6%, transparent);
-}
-
-.admin-main .gallery-tabs a.is-current {
-	background: #2f2419;
-	border-color: #2f2419;
-	color: #fbf3e4;
-}
-
-/* ===== 관리자 글/링크 설정: 카드 폭 + 소개 본문 미리보기 (12-04) ===== */
-/* 카드 폭 (예전 style="max-width:52rem" 을 여기로). 소개 탭만 넓게 */
+/* ----- 글/링크 설정: 카드 폭 + 소개 탭 두 칸 배치 -----
+   카드 폭 (예전 style="max-width:52rem" 을 여기로). 소개 탭만 넓게(is-wide)
+   소개 탭 PC(992px 이상): 왼쪽 = 입력칸 / 오른쪽 = 미리보기 3개
+     ① 메인 첫 화면 미리보기 = 1~3번째 줄(캠핑장 이름·메인 소개 제목·메인 부제목) 높이에 딱 맞춤 (height 0 + min-height 100%)
+     ② 소개 본문 칸 = 4번째 줄, 양쪽 칸을 다 쓰고 안에서 다시 왼쪽 입력칸 / 오른쪽 소개 페이지 미리보기
+     ③ 특징 미리보기 = 5~7번째 줄(특징 1~3) 오른쪽
+   폰(992px 미만): 예전처럼 한 줄, 미리보기 상자 대신 버튼 → 팝업 */
 .settings-card {
 	max-width: 52rem;
 }
@@ -3868,11 +3839,6 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	max-width: none;
 }
 
-/* 넓어진 소개 탭 (12-04): 폼을 왼쪽 칸 / 오른쪽 칸 두 줄로
-   - 왼쪽 = 입력칸들 / 오른쪽 = 미리보기 (첫 세 칸 옆 = 메인 첫 화면, 소개 본문 옆 = 소개 페이지)
-   - 메인 첫 화면 미리보기는 세 칸 높이에 딱 맞춰 들어감 (height 0 + min-height 100%)
-   - 소개 본문 칸은 양쪽 칸을 다 쓰고, 안에서 다시 왼쪽 입력칸 / 오른쪽 미리보기
-   (좁은 화면 992px 미만은 예전처럼 한 줄, 미리보기는 버튼 → 팝업) */
 @media (min-width: 992px) {
 	.settings-card.is-wide>p {
 		max-width: calc(50% - 0.75rem);
@@ -3902,138 +3868,18 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 		display: flex;
 		flex-direction: column;
 	}
-}
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
+	.settings-card.is-wide form>.feature-preview {
+		grid-column: 2;
+		grid-row: 5 / span 3;
+		align-self: start;
+	}
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
-
-/* 미리보기 상자 */
-.intro-preview {
-	margin-top: 1rem;
-	padding: 1rem;
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--bs-radius-4);
-	background: #fff;
-}
-
-.intro-preview-title {
-	margin: 0 0 0.75rem;
-	color: #2f2419;
-	font-size: 0.95rem;
-	font-weight: 600;
-}
-
-.intro-preview-title span {
-	margin-left: 0.5rem;
-	color: var(--bs-fg-3);
-	font-size: 0.8rem;
-	font-weight: 400;
-}
-
-/* 문단 한 줄 = [사진 + 글] (3번째 문단은 사진 오른쪽: is-flip) */
-.ipv-row {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	padding-block: 0.6rem;
-	border-top: 1px solid var(--bs-border-color);
-}
-
-.ipv-row.is-flip {
-	flex-direction: row-reverse;
-}
-
-.ipv-row.is-lead {
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 0.3rem;
-	padding-top: 0;
-	border-top: 0;
-}
-
-/* 글은 3줄까지만 보여 주고 … */
-.ipv-text {
-	flex: 1;
-	min-width: 0;
-	margin: 0;
-	font-size: 0.85rem;
-	line-height: 1.55;
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-.ipv-row.is-lead .ipv-text {
-	font-family: "Noto Serif KR", serif;
-	font-size: 1rem;
-}
-
-.ipv-photo {
-	flex: 0 0 7rem;
-	margin: 0;
-}
-
-.ipv-photo img,
-.ipv-photo.is-empty>span {
-	display: block;
-	width: 100%;
-	aspect-ratio: 4 / 3;
-	border-radius: var(--bs-radius-3);
-	object-fit: cover;
-}
-
-.ipv-photo.is-empty>span {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 1.5px dashed var(--bs-border-color);
-	color: var(--bs-fg-3);
-	font-size: 0.75rem;
-}
-
-.ipv-photo figcaption {
-	margin-top: 0.25rem;
-	color: var(--bs-fg-3);
-	font-size: 0.72rem;
-	text-align: center;
-}
-
-.ipv-tag {
-	padding: 0.05rem 0.55rem;
-	border-radius: 999px;
-	background: #fff7ea;
-	color: #7a4a12;
-	font-size: 0.72rem;
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-.ipv-tag.is-plain {
-	background: color-mix(in oklch, #2f2419 8%, transparent);
-	color: var(--bs-fg-3);
-}
-
-.ipv-note,
-.intro-preview-foot {
-	margin: 0.6rem 0 0;
-	color: var(--bs-fg-3);
-	font-size: 0.8rem;
-}
-
-.intro-preview-foot a {
-	color: #2f2419;
-}
-
-/* PC 넓은 화면: 왼쪽 [이름 / 입력칸 / 도움말] + 오른쪽 미리보기 (12-04)
-   - 높이 기준은 왼쪽(입력칸 30rem). 오른쪽 미리보기는 그 높이에 맞춰 들어가고(height 0 + min-height 100%),
-     내용이 더 길면 미리보기 안에서만 스크롤 → 왼쪽에 빈 공간이 안 생김 */
-@media (min-width: 992px) {
+	/* 소개 본문 칸 안: 왼쪽 [이름 / 입력칸 / 도움말] + 오른쪽 미리보기
+	   높이 기준은 왼쪽(입력칸 30rem). 미리보기는 그 높이에 맞추고 길면 안에서 스크롤 */
 	.form-field.is-intro-body {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		grid-template-rows: auto auto auto;
 		column-gap: 1.5rem;
 		row-gap: 0.5rem;
 		align-items: start;
@@ -4054,78 +3900,139 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 		align-self: stretch;
 		height: 0;
 		min-height: 100%;
-		margin-top: 0;
 		overflow-y: auto;
 	}
+
+	/* 폰용 미리보기 버튼은 PC에서 숨김 */
+	.intro-preview-open,
+	.hero-preview-open,
+	.feature-preview-open {
+		display: none;
+	}
 }
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
-
-/* ===== 소개 본문 미리보기: 폰은 버튼 + 팝업 (12-04) =====
-   - 992px 미만: 입력칸 아래 미리보기 상자 숨기고 "소개 페이지 미리보기 →" 버튼
-   - 992px 이상: 버튼 숨김 (오른쪽 미리보기 그대로)
-   - 팝업 안(is-full)은 글을 자르지 않고 전부 */
-.intro-preview-open {
-	justify-self: start;
-}
-
-.intro-preview-list.is-full .ipv-text {
-	display: block;
-	-webkit-line-clamp: unset;
-	overflow: visible;
-}
-
+/* 폰: 미리보기 상자는 숨기고 버튼으로 */
 @media (max-width: 991.98px) {
-	.intro-preview {
+
+	.intro-preview,
+	.hero-preview,
+	.feature-preview {
 		display: none;
 	}
 }
 
-@media (min-width: 992px) {
-	.intro-preview-open {
-		display: none;
-	}
+/* 소개 탭 왼쪽 묶음 제목 — 오른쪽 미리보기 3개와 짝
+   각 묶음 첫 칸 이름표(label) 위에 붙임 → HTML 줄이 안 늘어서 위 grid-row 번호 그대로 */
+.settings-card.is-wide label[for="CAMP_NAME"]::before,
+.settings-card.is-wide label[for="INTRO_BODY"]::before,
+.settings-card.is-wide label[for="FEATURE_1"]::before {
+	display: block;
+	margin-bottom: 0.9rem;
+	padding-left: 0.6rem;
+	border-left: 3px solid #2f2419;
+	color: #2f2419;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.3;
 }
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 (두 개 다) */
-
-/* ===== 소개 본문 미리보기 팝업 (12-04) =====
-   - 바탕 흰색 (PC 오른쪽 미리보기 상자와 같게)
-   - 팝업 높이는 화면 안으로, 제목 줄은 고정, 내용만 안에서 스크롤 (아래 잘림 방지)
-   - [open] 일 때만 flex → 닫혀 있을 때는 예전처럼 숨김 그대로 */
-#introPreviewDialog,
-#introPreviewDialog .dialog-header,
-#introPreviewDialog .dialog-body {
-	background: #fff;
+.settings-card.is-wide label[for="CAMP_NAME"]::before {
+	content: "① 메인 첫 화면";
 }
 
-#introPreviewDialog[open] {
-	display: flex;
-	flex-direction: column;
-	max-height: calc(100dvh - 2rem);
-	overflow: hidden;
+.settings-card.is-wide label[for="INTRO_BODY"]::before {
+	content: "② 소개 페이지";
 }
 
-#introPreviewDialog .dialog-header {
-	flex: 0 0 auto;
+.settings-card.is-wide label[for="FEATURE_1"]::before {
+	content: "③ 메인 소개 특징";
 }
 
-#introPreviewDialog .dialog-body {
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow-y: auto;
-	-webkit-overflow-scrolling: touch;
+/* 묶음 ②, ③ 위를 조금 띄움 (③ 옆 특징 미리보기도 같이 띄워서 높이 맞춤) */
+.settings-card.is-wide form>.form-field.is-intro-body,
+.settings-card.is-wide form>.form-field:has(> label[for="FEATURE_1"]),
+.settings-card.is-wide form>.feature-preview {
+	margin-top: 1.75rem;
 }
 
-/* ===== 메인 첫 화면 미리보기 (12-04) =====
-   오른쪽 상자(PC) + 폰 팝업 둘 다. 실제 첫 화면처럼 사진 위에 어두운 막 + 글자 */
-.hero-preview {
+/* 특징 칸: 이름표가 제목 때문에 두 줄이 돼도 '이모티콘 →' 버튼은 이름 글자 줄에 맞춤 */
+.settings-card.is-wide .form-field.is-feature>.feature-icon-trigger {
+	align-self: end;
+}
+
+/* ----- 미리보기 공통 (상자 / 폰 버튼 / 폰 팝업) ----- */
+.intro-preview,
+.hero-preview,
+.feature-preview {
 	padding: 1rem;
 	border: 1px solid var(--bs-border-color);
 	border-radius: var(--bs-radius-4);
 	background: #fff;
 }
 
+.intro-preview-title {
+	margin: 0 0 0.75rem;
+	color: #2f2419;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.intro-preview-title span {
+	margin-left: 0.5rem;
+	color: var(--bs-fg-3);
+	font-size: 0.8rem;
+	font-weight: 400;
+}
+
+.ipv-note,
+.intro-preview-foot {
+	margin: 0.6rem 0 0;
+	color: var(--bs-fg-3);
+	font-size: 0.8rem;
+}
+
+.intro-preview-foot a {
+	color: #2f2419;
+}
+
+.intro-preview-open,
+.hero-preview-open,
+.feature-preview-open {
+	justify-self: start;
+}
+
+/* 특징 칸은 [이름 | 이모티콘] 두 칸 grid 라서 버튼이 한 줄을 다 쓰게 */
+.feature-preview-open {
+	grid-column: 1 / -1;
+}
+
+/* 폰 팝업 3개(preview-dialog): 흰 바탕, 화면 안 높이, 제목 줄 고정 + 내용만 안에서 스크롤
+   [open] 일 때만 flex → 닫혀 있을 때는 예전처럼 숨김 그대로 */
+.preview-dialog,
+.preview-dialog .dialog-header,
+.preview-dialog .dialog-body {
+	background: #fff;
+}
+
+.preview-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100dvh - 2rem);
+	overflow: hidden;
+}
+
+.preview-dialog .dialog-header {
+	flex: 0 0 auto;
+}
+
+.preview-dialog .dialog-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* ----- ① 메인 첫 화면 미리보기: 사진 위에 어두운 막 + 글자 (실제 첫 화면처럼) ----- */
 .hero-preview-stage {
 	position: relative;
 	overflow: hidden;
@@ -4135,13 +4042,12 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	color: #fff;
 }
 
-/* PC 상자: 사진 칸이 남는 높이를 다 씀 */
+/* PC 상자: 사진 칸이 남는 높이를 다 씀 / 폰 팝업: 폰 첫 화면처럼 세로 */
 .hero-preview .hero-preview-stage {
 	flex: 1 1 auto;
 }
 
-/* 폰 팝업: 폰 첫 화면처럼 세로 */
-#heroPreviewDialog .hero-preview-stage {
+.preview-dialog .hero-preview-stage {
 	aspect-ratio: 3 / 4;
 }
 
@@ -4201,56 +4107,97 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	opacity: 0.5;
 }
 
-/* 폰 버튼은 왼쪽 정렬, PC에서는 숨김 / 오른쪽 상자는 폰에서 숨김 */
-.hero-preview-open {
-	justify-self: start;
-}
-
-@media (max-width: 991.98px) {
-	.hero-preview {
-		display: none;
-	}
-}
-
-@media (min-width: 992px) {
-	.hero-preview-open {
-		display: none;
-	}
-}
-
-/* 폰 팝업: 흰 바탕 + 내용만 안에서 스크롤 (소개 미리보기 팝업과 같게) */
-#heroPreviewDialog,
-#heroPreviewDialog .dialog-header,
-#heroPreviewDialog .dialog-body {
-	background: #fff;
-}
-
-#heroPreviewDialog[open] {
+/* ----- ② 소개 페이지 미리보기: 문단 한 줄 = [사진 + 글] (3번째 문단은 사진 오른쪽: is-flip) ----- */
+.ipv-row {
 	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding-block: 0.6rem;
+	border-top: 1px solid var(--bs-border-color);
+}
+
+.ipv-row.is-flip {
+	flex-direction: row-reverse;
+}
+
+.ipv-row.is-lead {
 	flex-direction: column;
-	max-height: calc(100dvh - 2rem);
+	align-items: flex-start;
+	gap: 0.3rem;
+	padding-top: 0;
+	border-top: 0;
+}
+
+/* 글은 3줄까지만 보여 주고 … (폰 팝업 is-full 은 전부) */
+.ipv-text {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: 0.85rem;
+	line-height: 1.55;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
 
-#heroPreviewDialog .dialog-body {
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow-y: auto;
+.intro-preview-list.is-full .ipv-text {
+	display: block;
+	-webkit-line-clamp: unset;
+	overflow: visible;
 }
 
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 (두 개 다) */
-
-/* ===== 메인 소개 특징 미리보기 (12-04) =====
-   모양은 메인 화면 .about-features 그대로 쓰고, 상자·빈 칸 표시만 추가
-   PC: 특징 1~3 칸 오른쪽 (폼 5~7번째 줄 = 이름·제목·부제목 3줄 + 소개 본문 1줄 다음)
-   폰: 버튼 → 팝업 */
-.feature-preview {
-	padding: 1rem;
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--bs-radius-4);
-	background: #fff;
+.ipv-row.is-lead .ipv-text {
+	font-family: "Noto Serif KR", serif;
+	font-size: 1rem;
 }
 
+.ipv-photo {
+	flex: 0 0 7rem;
+	margin: 0;
+}
+
+.ipv-photo img,
+.ipv-photo.is-empty>span {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	border-radius: var(--bs-radius-3);
+	object-fit: cover;
+}
+
+.ipv-photo.is-empty>span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1.5px dashed var(--bs-border-color);
+	color: var(--bs-fg-3);
+	font-size: 0.75rem;
+}
+
+.ipv-photo figcaption {
+	margin-top: 0.25rem;
+	color: var(--bs-fg-3);
+	font-size: 0.72rem;
+	text-align: center;
+}
+
+.ipv-tag {
+	padding: 0.05rem 0.55rem;
+	border-radius: 999px;
+	background: #fff7ea;
+	color: #7a4a12;
+	font-size: 0.72rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.ipv-tag.is-plain {
+	background: color-mix(in oklch, #2f2419 8%, transparent);
+	color: var(--bs-fg-3);
+}
+
+/* ----- ③ 메인 소개 특징 미리보기: 모양은 메인 화면 .about-features 그대로 + 빈 칸 표시만 ----- */
 .fp-list {
 	margin: 0;
 }
@@ -4265,90 +4212,4 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	font-style: italic;
 	font-weight: 400;
 	opacity: 0.55;
-}
-
-.feature-preview-open {
-	grid-column: 1 / -1;
-	justify-self: start;
-}
-
-@media (max-width: 991.98px) {
-	.feature-preview {
-		display: none;
-	}
-}
-
-@media (min-width: 992px) {
-	.feature-preview-open {
-		display: none;
-	}
-
-	.settings-card.is-wide form>.feature-preview {
-		grid-column: 2;
-		grid-row: 5 / span 3;
-		align-self: start;
-	}
-}
-
-/* 폰 팝업: 흰 바탕 + 내용만 안에서 스크롤 */
-#featurePreviewDialog,
-#featurePreviewDialog .dialog-header,
-#featurePreviewDialog .dialog-body {
-	background: #fff;
-}
-
-#featurePreviewDialog[open] {
-	display: flex;
-	flex-direction: column;
-	max-height: calc(100dvh - 2rem);
-	overflow: hidden;
-}
-
-#featurePreviewDialog .dialog-body {
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow-y: auto;
-}
-
-/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 (두 개 다) */
-
-/* ===== 소개 탭 왼쪽 묶음 제목 (12-04) =====
-   오른쪽 미리보기 3개와 짝: ① 메인 첫 화면 / ② 소개 페이지 / ③ 메인 소개 특징
-   - 각 묶음 첫 칸 이름표(label) 위에 붙임 → HTML에 줄이 안 늘어서 오른쪽 미리보기 위치 그대로
-   - 묶음 ②, ③은 위를 조금 띄움 (③ 옆 특징 미리보기도 같이 띄워서 높이 맞춤) */
-.settings-card.is-wide label[for="CAMP_NAME"]::before,
-.settings-card.is-wide label[for="INTRO_BODY"]::before,
-.settings-card.is-wide label[for="FEATURE_1"]::before {
-	display: block;
-	margin-bottom: 0.9rem;
-	padding-left: 0.6rem;
-	border-left: 3px solid #2f2419;
-	color: #2f2419;
-	font-size: 1rem;
-	font-weight: 700;
-	line-height: 1.3;
-}
-
-.settings-card.is-wide label[for="CAMP_NAME"]::before {
-	content: "① 메인 첫 화면";
-}
-
-.settings-card.is-wide label[for="INTRO_BODY"]::before {
-	content: "② 소개 페이지";
-}
-
-.settings-card.is-wide label[for="FEATURE_1"]::before {
-	content: "③ 메인 소개 특징";
-}
-
-/* 묶음 사이 띄우기 */
-.settings-card.is-wide form>.form-field.is-intro-body,
-.settings-card.is-wide form>.form-field:has(> label[for="FEATURE_1"]),
-.settings-card.is-wide form>.feature-preview {
-	margin-top: 1.75rem;
-}
-
-/* 특징 칸: 이름표가 제목 때문에 두 줄이 돼도 '이모티콘 →' 버튼은 이름 글자 줄에 맞춤 */
-.settings-card.is-wide .form-field.is-feature>.feature-icon-trigger {
-	align-self: end;
 }

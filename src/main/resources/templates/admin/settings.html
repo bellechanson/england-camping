@@ -11,11 +11,11 @@
 		<div class="container">
 			<div th:replace="~{fragments/admin :: flash}"></div>
 
-			<!-- 12-04: 폭은 CSS(settings-card)로. 소개 탭만 넓게(is-wide) → 소개 본문 오른쪽에 미리보기 -->
+			<!-- 폭은 CSS(settings-card)로. 소개 탭만 넓게(is-wide) → 왼쪽 입력칸 / 오른쪽 미리보기 3개 (12-04) -->
 			<section class="admin-card settings-card" th:classappend="${group.name() == 'INTRO'} ? 'is-wide'">
 				<h1 class="fs-xl fw-semibold mb-5">글/링크 설정</h1>
 
-				<!-- 탭: 주소의 ?tab= 값으로 바뀜 (갤러리 탭 모양 그대로 사용) -->
+				<!-- 탭: 주소의 ?tab= 값으로 바뀜 (갤러리 탭 모양 그대로 사용, 관리자에서는 갈색) -->
 				<nav class="gallery-tabs mb-5" aria-label="설정 묶음">
 					<a th:each="g : ${groups}" th:href="@{/admin/settings(tab=${g.name()})}" th:text="${g.label}"
 						th:classappend="${g == group} ? 'is-current'"
@@ -27,12 +27,17 @@
 				<!-- 지금 탭의 항목만 저장 -->
 				<form th:action="@{/admin/settings/{tab}(tab=${group.name()})}" method="post" class="vstack gap-5"
 					novalidate>
-					<!-- 메인 첫 화면 미리보기 (12-04, 소개 탭만): 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 세 칸 오른쪽
-					     바탕 = 사진 관리의 메인 큰 사진 1, 글 = 지금 입력칸 (아래 스크립트가 바로 바꿈)
-					     PC 넓은 화면에서만 보이고, 폰은 버튼 → #heroPreviewDialog 팝업 -->
+
+					<!-- ===== 소개 탭 미리보기 (12-04) =====
+					     PC 넓은 화면: 입력칸 오른쪽에 상자로 (위치는 england.css "글/링크 설정: 카드 폭 + 소개 탭 두 칸 배치")
+					     폰: 상자는 숨기고 칸 아래 버튼 → 아래쪽 팝업(preview-dialog)
+					     글은 저장 전에도 지금 입력칸 값으로 바로 바뀜 (맨 아래 스크립트) -->
+
+					<!-- ① 메인 첫 화면 미리보기: 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 세 칸 오른쪽
+					     바탕 = 사진 관리의 메인 큰 사진 1 (없으면 갈색). 폰 팝업도 이 heroStage 조각을 그대로 씀 -->
 					<aside class="hero-preview" th:if="${group.name() == 'INTRO'}">
 						<p class="intro-preview-title">메인 첫 화면 미리보기<span>글을 고치면 바로 바뀝니다</span></p>
-						<div class="hero-preview-stage" th:with="hp=${slotPhotos.get('HERO')}">
+						<div class="hero-preview-stage" th:fragment="heroStage" th:with="hp=${slotPhotos.get('HERO')}">
 							<img th:if="${hp != null}" th:src="@{${hp.thumbUrl}}" alt="">
 							<span class="hp-shade" aria-hidden="true"></span>
 							<span class="hp-name" data-hp="CAMP_NAME" th:text="${values['CAMP_NAME']}">잉글랜드 캠핑장</span>
@@ -43,16 +48,16 @@
 									th:text="${values['HERO_SUBTITLE']}">부제목</span>
 							</span>
 						</div>
-						<p class="intro-preview-foot">사진은 <a th:href="@{/admin/photos}">사진 관리</a>의 '메인 큰 사진 1'입니다. 첫
-							화면에서는 큰
-							사진 1~4가 5초마다 바뀝니다.</p>
+						<p class="intro-preview-foot">사진은 <a th:href="@{/admin/photos}">사진 관리</a>의 '메인 큰 사진 1'입니다.
+							첫 화면에서는 큰 사진 1~4가 5초마다 바뀝니다.</p>
 					</aside>
-					<!-- 메인 소개 특징 미리보기 (12-04, 소개 탭만): 특징 1~3 칸 오른쪽
-					     메인 화면 "캠핑장 소개" 칸과 같은 모양 (about-features 그대로). 글·그림을 바꾸면 바로 바뀜
+
+					<!-- ③ 메인 소개 특징 미리보기: 특징 1~3 칸 오른쪽
+					     메인 화면 "캠핑장 소개" 칸과 같은 모양 (about-features 그대로). 폰 팝업도 이 featureList 조각을 그대로 씀
 					     글을 비운 칸은 홈페이지에서 안 보임 → 여기서는 점선으로 흐리게 -->
 					<aside class="feature-preview" th:if="${group.name() == 'INTRO'}">
 						<p class="intro-preview-title">메인 소개 특징 미리보기<span>글·그림을 바꾸면 바로 바뀝니다</span></p>
-						<ul class="about-features fp-list">
+						<ul class="about-features fp-list" th:fragment="featureList">
 							<li th:each="i : ${#numbers.sequence(1, 3)}"
 								th:with="text=${values['FEATURE_' + i]}, icon=${values.get('FEATURE_' + i + '_ICON')}"
 								th:attr="data-fp=${i}">
@@ -63,6 +68,7 @@
 						</ul>
 						<p class="intro-preview-foot">글을 비운 칸은 홈페이지에서 안 보입니다. 그림은 왼쪽 '이모티콘 →'으로 고릅니다.</p>
 					</aside>
+
 					<!-- 그림 항목(FEATURE_n_ICON)은 칸을 따로 안 만들고, 특징 글 칸(FEATURE_n) 이름 줄 오른쪽에 "이모티콘 →"로 붙임 -->
 					<div class="form-field" th:each="key : ${group.keys}" th:unless="${key.icon}"
 						th:classappend="${#strings.startsWith(key.name(), 'FEATURE_')} ? 'is-feature' : (${key.name() == 'INTRO_BODY'} ? 'is-intro-body' : '')">
@@ -86,8 +92,8 @@
 							th:attr="inputmode=${key.url} ? 'url' : null">
 
 						<!-- 특징 글 칸(FEATURE_1~3)의 이름 줄 오른쪽: [지금 그림 + 이모티콘 →] (12-02)
-							     누르면 그림 고르기 창(#iconDialog, 이 파일 맨 아래) → 고르면 창이 닫히고 그림이 바뀜
-							     값은 숨은 칸 FEATURE_n_ICON 에 들어가고 '소개' 저장을 눌러야 저장됨 -->
+						     누르면 그림 고르기 창(#iconDialog, 이 파일 맨 아래) → 고르면 창이 닫히고 그림이 바뀜
+						     값은 숨은 칸 FEATURE_n_ICON 에 들어가고 '소개' 저장을 눌러야 저장됨 -->
 						<div class="feature-icon-trigger" th:if="${#strings.startsWith(key.name(), 'FEATURE_')}"
 							th:with="iconKey=${key.name() + '_ICON'}">
 							<input type="hidden" th:id="${iconKey}" th:name="${iconKey}"
@@ -103,31 +109,6 @@
 						<!-- 도움말 -->
 						<p class="field-hint" th:if="${key.name() == 'INTRO_BODY'}">줄을 바꾸면 홈페이지에서 새 문단이 됩니다 (빈 줄은
 							있어도 되고 없어도 됩니다). 첫 문단은 크게, 2·3·4번째 문단 옆에는 소개 사진이 붙습니다 — 미리보기를 보면서 써 주세요.</p>
-
-						<!-- 소개 본문 미리보기 (12-04): 입력칸 글을 문단으로 나눠 소개 페이지처럼 보여 줌 (글을 고치면 바로 바뀜)
-						     사진 = 사진 관리의 소개 큰 사진 / 작은 사진 1 / 작은 사진 2 (없으면 '사진 없음')
-						     PC 넓은 화면은 입력칸 오른쪽, 좁으면 아래 (england.css .is-intro-body) -->
-						<aside class="intro-preview" th:if="${key.name() == 'INTRO_BODY'}"
-							th:with="p1=${slotPhotos.get('ABOUT_MAIN')},p2=${slotPhotos.get('ABOUT_SUB1')},p3=${slotPhotos.get('ABOUT_SUB2')}"
-							th:attr="data-photo1=${p1 != null} ? @{${p1.thumbUrl}} : '',data-photo2=${p2 != null} ? @{${p2.thumbUrl}} : '',data-photo3=${p3 != null} ? @{${p3.thumbUrl}} : ''">
-							<p class="intro-preview-title">소개 페이지 미리보기<span>글을 고치면 바로 바뀝니다</span></p>
-							<div class="intro-preview-list" aria-live="polite"></div>
-							<p class="intro-preview-foot">사진은 <a th:href="@{/admin/photos}">사진 관리</a>의 '소개 큰 사진 / 소개 작은
-								사진
-								1·2' 자리에서 바꿉니다.</p>
-						</aside>
-						<!-- 폰(좁은 화면)에서만 보이는 미리보기 버튼 (12-04) → 아래 #introPreviewDialog 팝업 -->
-						<button type="button" class="intro-preview-open btn-outline theme-secondary btn-sm"
-							th:if="${key.name() == 'INTRO_BODY'}" data-bs-toggle="dialog"
-							data-bs-target="#introPreviewDialog">소개 페이지 미리보기 →</button>
-						<!-- 폰(좁은 화면)에서만: 메인 첫 화면 미리보기 버튼 (메인 부제목 칸 아래) → #heroPreviewDialog -->
-						<button type="button" class="hero-preview-open btn-outline theme-secondary btn-sm"
-							th:if="${key.name() == 'HERO_SUBTITLE'}" data-bs-toggle="dialog"
-							data-bs-target="#heroPreviewDialog">메인 첫 화면 미리보기 →</button>
-						<!-- 폰(좁은 화면)에서만: 특징 미리보기 버튼 (특징 3 칸 아래) → #featurePreviewDialog -->
-						<button type="button" class="feature-preview-open btn-outline theme-secondary btn-sm"
-							th:if="${key.name() == 'FEATURE_3'}" data-bs-toggle="dialog"
-							data-bs-target="#featurePreviewDialog">메인 소개 특징 미리보기 →</button>
 						<p class="field-hint" th:if="${key.name() == 'RULES'}">한 줄에 규칙 하나씩 적어 주세요.</p>
 						<!-- 특징 설명은 세 칸에 다 붙으면 지저분해서 특징 3 아래에 한 번만 (12-04) -->
 						<p class="field-hint" th:if="${key.name() == 'FEATURE_3'}">특징 1~3: 메인 화면 "캠핑장 소개"에 그림과 함께
@@ -140,6 +121,28 @@
 							<a th:if="${!#strings.isEmpty(settings[key.name()])}" th:href="${settings[key.name()]}"
 								target="_blank" rel="noopener noreferrer">지금 저장된 주소 열어 보기</a>
 						</p>
+
+						<!-- ② 소개 페이지 미리보기 (소개 본문 칸 안, 입력칸 오른쪽): 입력칸 글을 문단으로 나눠 소개 페이지처럼
+						     사진 = 사진 관리의 소개 큰 사진 / 작은 사진 1 / 작은 사진 2 (없으면 '사진 없음') -->
+						<aside class="intro-preview" th:if="${key.name() == 'INTRO_BODY'}"
+							th:with="p1=${slotPhotos.get('ABOUT_MAIN')},p2=${slotPhotos.get('ABOUT_SUB1')},p3=${slotPhotos.get('ABOUT_SUB2')}"
+							th:attr="data-photo1=${p1 != null} ? @{${p1.thumbUrl}} : '',data-photo2=${p2 != null} ? @{${p2.thumbUrl}} : '',data-photo3=${p3 != null} ? @{${p3.thumbUrl}} : ''">
+							<p class="intro-preview-title">소개 페이지 미리보기<span>글을 고치면 바로 바뀝니다</span></p>
+							<div class="intro-preview-list" aria-live="polite"></div>
+							<p class="intro-preview-foot">사진은 <a th:href="@{/admin/photos}">사진 관리</a>의 '소개 큰 사진 / 소개
+								작은 사진 1·2' 자리에서 바꿉니다.</p>
+						</aside>
+
+						<!-- 폰(좁은 화면)에서만 보이는 미리보기 버튼 → 아래 팝업 -->
+						<button type="button" class="hero-preview-open btn-outline theme-secondary btn-sm"
+							th:if="${key.name() == 'HERO_SUBTITLE'}" data-bs-toggle="dialog"
+							data-bs-target="#heroPreviewDialog">메인 첫 화면 미리보기 →</button>
+						<button type="button" class="intro-preview-open btn-outline theme-secondary btn-sm"
+							th:if="${key.name() == 'INTRO_BODY'}" data-bs-toggle="dialog"
+							data-bs-target="#introPreviewDialog">소개 페이지 미리보기 →</button>
+						<button type="button" class="feature-preview-open btn-outline theme-secondary btn-sm"
+							th:if="${key.name() == 'FEATURE_3'}" data-bs-toggle="dialog"
+							data-bs-target="#featurePreviewDialog">메인 소개 특징 미리보기 →</button>
 					</div>
 
 					<div class="d-flex flex-wrap gap-3">
@@ -154,91 +157,79 @@
 	</main>
 
 	<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
-	<!-- 메인 소개 특징 미리보기 팝업 (12-04, 소개 탭만): 폰에서 버튼으로 열기 -->
-	<dialog class="dialog" id="featurePreviewDialog" aria-labelledby="featurePreviewDialogTitle"
-		th:if="${group.name() == 'INTRO'}">
-		<div class="dialog-header">
-			<h5 class="dialog-title" id="featurePreviewDialogTitle">메인 소개 특징 미리보기</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
-		</div>
-		<div class="dialog-body">
-			<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글과 고른 그림으로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
-			<ul class="about-features fp-list">
-				<li th:each="i : ${#numbers.sequence(1, 3)}"
-					th:with="text=${values['FEATURE_' + i]}, icon=${values.get('FEATURE_' + i + '_ICON')}"
-					th:attr="data-fp=${i}">
-					<span class="fp-icon"><svg th:replace="~{fragments/layout :: featureIcon(${icon})}"></svg></span>
-					<span class="fp-text" th:text="${text}">특징</span>
-				</li>
-			</ul>
-		</div>
-	</dialog>
-	<!-- 메인 첫 화면 미리보기 팝업 (12-04, 소개 탭만): 폰에서 버튼으로 열기. 폰 첫 화면처럼 세로로 -->
-	<dialog class="dialog" id="heroPreviewDialog" aria-labelledby="heroPreviewDialogTitle"
-		th:if="${group.name() == 'INTRO'}">
-		<div class="dialog-header">
-			<h5 class="dialog-title" id="heroPreviewDialogTitle">메인 첫 화면 미리보기</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
-		</div>
-		<div class="dialog-body">
-			<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
-			<div class="hero-preview-stage" th:with="hp=${slotPhotos.get('HERO')}">
-				<img th:if="${hp != null}" th:src="@{${hp.thumbUrl}}" alt="">
-				<span class="hp-shade" aria-hidden="true"></span>
-				<span class="hp-name" data-hp="CAMP_NAME" th:text="${values['CAMP_NAME']}">잉글랜드 캠핑장</span>
-				<span class="hp-copy">
-					<span class="hp-title" data-hp="INTRO_TITLE" th:text="${values['INTRO_TITLE']}">메인 제목</span>
-					<span class="hp-sub" data-hp="HERO_SUBTITLE" th:text="${values['HERO_SUBTITLE']}">부제목</span>
-				</span>
-			</div>
-		</div>
-	</dialog>
-	<!-- 소개 본문 미리보기 팝업 (12-04, 소개 탭에서만): 폰에서 버튼으로 열기
-	     PC 오른쪽 미리보기와 같은 내용, 다만 글을 자르지 않고 전부 보여 줌 (is-full) -->
-	<dialog class="dialog" id="introPreviewDialog" aria-labelledby="introPreviewDialogTitle"
-		th:if="${group.name() == 'INTRO'}">
-		<div class="dialog-header">
-			<h5 class="dialog-title" id="introPreviewDialogTitle">소개 페이지 미리보기</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
-		</div>
-		<div class="dialog-body">
-			<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
-			<div class="intro-preview-list is-full"></div>
-		</div>
-	</dialog>
-	<!-- 그림 고르기 창 (12-02, 소개 탭에서만): 그림 9개 (FeatureIcon 목록), 지금 고른 것 = is-selected -->
-	<dialog class="dialog" id="iconDialog" aria-labelledby="iconDialogTitle" th:if="${group.name() == 'INTRO'}">
-		<div class="dialog-header">
-			<h5 class="dialog-title" id="iconDialogTitle">그림 고르기</h5>
-			<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
-		</div>
-		<div class="dialog-body">
-			<div class="icon-grid">
-				<button type="button" class="icon-option"
-					th:each="ic : ${T(com.englandcamping.domain.FeatureIcon).values()}"
-					th:attr="data-icon=${ic.name()}">
-					<svg th:replace="~{fragments/layout :: featureIcon(${ic.name()})}"></svg>
-					<span th:text="${ic.label}">망치</span>
-				</button>
-			</div>
-		</div>
-	</dialog>
 
+	<!-- ===== 폰용 미리보기 팝업 3개 (12-04, 소개 탭만) =====
+	     내용은 PC 상자와 같음 (heroStage / featureList 조각을 그대로 씀). 소개 페이지 팝업만 글을 자르지 않음(is-full)
+	     흰 바탕 + 안에서 스크롤은 england.css .preview-dialog -->
+	<th:block th:if="${group.name() == 'INTRO'}">
+		<dialog class="dialog preview-dialog" id="heroPreviewDialog" aria-labelledby="heroPreviewDialogTitle">
+			<div class="dialog-header">
+				<h5 class="dialog-title" id="heroPreviewDialogTitle">메인 첫 화면 미리보기</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
+			</div>
+			<div class="dialog-body">
+				<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
+				<div th:replace="~{this :: heroStage}"></div>
+			</div>
+		</dialog>
+
+		<dialog class="dialog preview-dialog" id="introPreviewDialog" aria-labelledby="introPreviewDialogTitle">
+			<div class="dialog-header">
+				<h5 class="dialog-title" id="introPreviewDialogTitle">소개 페이지 미리보기</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
+			</div>
+			<div class="dialog-body">
+				<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
+				<div class="intro-preview-list is-full"></div>
+			</div>
+		</dialog>
+
+		<dialog class="dialog preview-dialog" id="featurePreviewDialog" aria-labelledby="featurePreviewDialogTitle">
+			<div class="dialog-header">
+				<h5 class="dialog-title" id="featurePreviewDialogTitle">메인 소개 특징 미리보기</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
+			</div>
+			<div class="dialog-body">
+				<p class="fs-sm fg-3 mb-3">지금 쓰고 있는 글과 고른 그림으로 보여 줍니다. 저장은 아래 '소개' 저장 버튼으로 해 주세요.</p>
+				<ul th:replace="~{this :: featureList}"></ul>
+			</div>
+		</dialog>
+
+		<!-- 그림 고르기 창 (12-02): 그림 9개 (FeatureIcon 목록), 지금 고른 것 = is-selected -->
+		<dialog class="dialog" id="iconDialog" aria-labelledby="iconDialogTitle">
+			<div class="dialog-header">
+				<h5 class="dialog-title" id="iconDialogTitle">그림 고르기</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="닫기"></button>
+			</div>
+			<div class="dialog-body">
+				<div class="icon-grid">
+					<button type="button" class="icon-option"
+						th:each="ic : ${T(com.englandcamping.domain.FeatureIcon).values()}"
+						th:attr="data-icon=${ic.name()}">
+						<svg th:replace="~{fragments/layout :: featureIcon(${ic.name()})}"></svg>
+						<span th:text="${ic.label}">망치</span>
+					</button>
+				</div>
+			</div>
+		</dialog>
+	</th:block>
+
+	<!-- 소개 탭 스크립트 (다른 탭은 해당 칸이 없어서 각각 바로 끝남) -->
 	<script>
-		// 그림 고르기 창 (12-02)
+		// ----- 그림 고르기 창 (12-02) -----
 		// 1) 특징의 그림 버튼을 누르면: 어느 특징인지 기억 + 창에서 지금 그림에 표시 (창은 Bootstrap이 엶)
-		// 2) 창에서 그림을 누르면: 숨은 칸 값 + 버튼 그림·이름을 바꾸고 창 닫기 (저장은 '소개' 저장 버튼)
+		// 2) 창에서 그림을 누르면: 숨은 칸 값 + 버튼 그림을 바꾸고 창 닫기 (저장은 '소개' 저장 버튼)
 		(function () {
-			var dialog = document.getElementById('iconDialog');
+			const dialog = document.getElementById('iconDialog');
 			if (!dialog) {
-				return; // 소개 탭이 아님
+				return;
 			}
-			var current = null; // 지금 고르는 특징의 버튼
+			let current = null; // 지금 고르는 특징의 버튼
 
 			document.querySelectorAll('.icon-current-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					current = btn;
-					var value = document.getElementById(btn.dataset.iconFor).value;
+					const value = document.getElementById(btn.dataset.iconFor).value;
 					dialog.querySelectorAll('.icon-option').forEach(function (opt) {
 						opt.classList.toggle('is-selected', opt.dataset.icon === value);
 					});
@@ -257,11 +248,31 @@
 				});
 			});
 		})();
-	</script>
-	<!-- 소개 본문 미리보기 (12-04): 소개 탭에서만 (다른 탭은 미리보기 칸이 없어서 바로 끝남)
-	     홈페이지와 같은 규칙: 줄마다 문단, 빈 줄은 무시 / 1번째 = 큰 글씨, 2·3·4번째 = 사진 옆, 5번째부터 = 글만
-	     사진은 소개 페이지처럼 좌우 번갈아 (2번째 문단 사진 왼쪽, 3번째 오른쪽, 4번째 왼쪽) -->
-	<script>
+
+		// ----- ① 메인 첫 화면 미리보기 (12-04) -----
+		// 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 칸을 고치면 상자 + 폰 팝업 글자를 바로 바꿈 (비우면 '(비어 있음)' 흐리게)
+		(function () {
+			['CAMP_NAME', 'INTRO_TITLE', 'HERO_SUBTITLE'].forEach(function (key) {
+				const input = document.getElementById(key);
+				const targets = document.querySelectorAll('[data-hp="' + key + '"]');
+				if (!input || !targets.length) {
+					return;
+				}
+				function update() {
+					const v = input.value.trim();
+					targets.forEach(function (t) {
+						t.textContent = v || '(비어 있음)';
+						t.classList.toggle('is-empty', !v);
+					});
+				}
+				input.addEventListener('input', update);
+				update();
+			});
+		})();
+
+		// ----- ② 소개 페이지 미리보기 (12-04) -----
+		// 홈페이지와 같은 규칙: 줄마다 문단, 빈 줄은 무시 / 1번째 = 큰 글씨, 2·3·4번째 = 사진 옆, 5번째부터 = 글만
+		// 사진은 소개 페이지처럼 좌우 번갈아 (2번째 문단 사진 왼쪽, 3번째 오른쪽, 4번째 왼쪽)
 		(function () {
 			const box = document.querySelector('.intro-preview');
 			const area = document.getElementById('INTRO_BODY');
@@ -323,7 +334,6 @@
 						ph.append(el('figcaption', null, slot.label));
 						row.append(ph, el('p', 'ipv-text', text));
 					} else {
-						row.classList.add('is-text-only');
 						row.append(el('span', 'ipv-tag is-plain', '글만'), el('p', 'ipv-text', text));
 					}
 					list.append(row);
@@ -346,36 +356,11 @@
 			area.addEventListener('input', renderAll);
 			renderAll();
 		})();
-	</script>
-	<!-- 메인 첫 화면 미리보기 (12-04): 캠핑장 이름 / 메인 소개 제목 / 메인 부제목 칸을 고치면
-	     오른쪽 미리보기 + 폰 팝업의 글자를 바로 바꿈 (비우면 '(비어 있음)' 흐리게) -->
-	<script>
+
+		// ----- ③ 메인 소개 특징 미리보기 (12-04) -----
+		// 특징 글을 고치거나 그림을 고르면 상자 + 폰 팝업을 바로 바꿈
+		// 그림은 '이모티콘 →' 버튼 안의 그림(icon-current-pic)이 바뀌는 걸 지켜보다가 그대로 복사
 		(function () {
-			['CAMP_NAME', 'INTRO_TITLE', 'HERO_SUBTITLE'].forEach(function (key) {
-				const input = document.getElementById(key);
-				const targets = document.querySelectorAll('[data-hp="' + key + '"]');
-				if (!input || !targets.length) {
-					return;
-				}
-				function update() {
-					const v = input.value.trim();
-					targets.forEach(function (t) {
-						t.textContent = v || '(비어 있음)';
-						t.classList.toggle('is-empty', !v);
-					});
-				}
-				input.addEventListener('input', update);
-				update();
-			});
-		})();
-	</script>
-	<!-- 메인 소개 특징 미리보기 (12-04): 특징 글을 고치거나 그림을 고르면 오른쪽 미리보기 + 폰 팝업을 바로 바꿈
-	     그림은 '이모티콘 →' 버튼 안의 그림(icon-current-pic)이 바뀌는 걸 지켜보다가 그대로 복사 -->
-	<script>
-		(function () {
-			if (!document.querySelector('[data-fp]')) {
-				return;
-			}
 			[1, 2, 3].forEach(function (n) {
 				const input = document.getElementById('FEATURE_' + n);
 				const pic = document.querySelector('[data-icon-for="FEATURE_' + n + '_ICON"] .icon-current-pic');
@@ -395,7 +380,6 @@
 				}
 				input.addEventListener('input', update);
 				if (pic) {
-					// 그림 고르기 창에서 고르면 버튼 그림이 바뀜 → 그때마다 미리보기도
 					new MutationObserver(update).observe(pic, {childList: true, subtree: true});
 				}
 				update();
