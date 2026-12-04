@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -237,28 +238,26 @@ public class PhotoService {
 	}
 
 	/**
-	 * 한 칸 앞으로(up=true) / 뒤로(up=false) 순서를 1, 2, 3... 으로 다시 매기면서 바꿔서, 번호가 꼬여 있어도 안전
+	 * 순서 한꺼번에 바꾸기 (12-04, 관리자 사진 목록 끌어서 놓기) ids 순서대로 1, 2, 3... 다시 매김. 사진 전부가 한 번씩
+	 * 정확히 들어 있어야 함 (다른 창에서 사진을 올리거나 지워서 목록이 달라졌으면 저장 안 함 → 화면이 다시 불러옴) 중간에 오류가 나면
+	 * 전체 취소라 순서가 반만 바뀌는 일 없음
 	 */
 	@Transactional
-	public void move(Long id, boolean up) {
+	public void reorder(List<Long> ids) {
 		List<Photo> all = findAll();
-		int index = -1;
-		for (int i = 0; i < all.size(); i++) {
-			if (all.get(i).getId().equals(id)) {
-				index = i;
-				break;
+		if (ids == null || ids.size() != all.size() || new HashSet<>(ids).size() != ids.size()) {
+			throw new IllegalArgumentException("사진 목록이 그사이 바뀌었습니다.");
+		}
+		Map<Long, Photo> byId = new HashMap<>();
+		for (Photo p : all) {
+			byId.put(p.getId(), p);
+		}
+		for (int i = 0; i < ids.size(); i++) {
+			Photo p = byId.get(ids.get(i));
+			if (p == null) {
+				throw new IllegalArgumentException("사진 목록이 그사이 바뀌었습니다.");
 			}
-		}
-		if (index < 0) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "사진을 찾을 수 없습니다.");
-		}
-		int target = up ? index - 1 : index + 1;
-		if (target < 0 || target >= all.size()) {
-			return; // 이미 맨 앞/맨 뒤
-		}
-		Collections.swap(all, index, target);
-		for (int i = 0; i < all.size(); i++) {
-			all.get(i).changeSortOrder(i + 1);
+			p.changeSortOrder(i + 1);
 		}
 	}
 

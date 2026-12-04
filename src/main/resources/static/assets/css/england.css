@@ -584,17 +584,127 @@ body:has(.site-banner) .sub-head {
 	gap: 1rem;
 }
 
-/* 관리자: 사진 목록 카드 (글자 잘림 방지로 조금 넓게) */
-.photo-admin-grid {
+/* 관리자: 사진 목록 — 작은 사진 격자 (12-04)
+   PC 한 줄 6~7장 / 폰(아래 @media) 한 줄 3장. 누르면 고치기 팝업 */
+.photo-tile-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+	gap: 0.6rem;
+}
+
+.photo-tile {
+	position: relative;
+	display: block;
+	aspect-ratio: 1;
+	padding: 0;
+	border: 0;
+	border-radius: var(--bs-radius-3);
+	overflow: hidden;
+	background: var(--bs-border-color);
+	cursor: pointer;
+}
+
+.photo-tile img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.2s ease;
+}
+
+.photo-tile:hover img,
+.photo-tile:focus-visible img {
+	transform: scale(1.04);
+}
+
+.photo-tile:focus-visible {
+	outline: 3px solid #2f2419;
+	outline-offset: 2px;
+}
+
+/* 오른쪽 아래 순서 번호 */
+.photo-tile-num {
+	position: absolute;
+	right: 0.4rem;
+	bottom: 0.4rem;
+	min-width: 1.6rem;
+	padding: 0.05rem 0.4rem;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.6);
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-align: center;
+}
+
+/* 왼쪽 아래 분류 */
+.photo-tile-cat {
+	position: absolute;
+	left: 0.4rem;
+	bottom: 0.4rem;
+	padding: 0.05rem 0.45rem;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.88);
+	color: #2f2419;
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+
+/* 왼쪽 위 사진 자리 (갈색) — 길면 … 으로 자름 */
+.photo-tile-slots {
+	position: absolute;
+	top: 0.4rem;
+	left: 0.4rem;
+	right: 0.4rem;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+}
+
+.photo-tile-slot {
+	max-width: 100%;
+	padding: 0.05rem 0.45rem;
+	border-radius: 999px;
+	background: #2f2419;
+	color: #fbf3e4;
+	font-size: 0.7rem;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* 고치기 팝업 */
+.photo-edit-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
 	gap: 1rem;
 }
 
-.photo-card {
-	padding: 0.9rem;
-	border: 1px solid var(--bs-border-color);
-	border-radius: var(--bs-radius-4);
+.photo-delete {
+	padding-top: 1rem;
+	border-top: 1px solid var(--bs-border-color);
+}
+
+.photo-delete summary {
+	color: #b42318;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+.photo-delete .btn-delete,
+.photo-delete .btn-delete:hover,
+.photo-delete .btn-delete:focus-visible {
+	color: #b42318;
+	border-color: color-mix(in oklch, #b42318 40%, transparent);
+}
+
+.photo-delete .btn-delete:hover,
+.photo-delete .btn-delete:focus-visible {
+	background: color-mix(in oklch, #b42318 8%, transparent);
 }
 
 /* ===== 관리자: 설정 / 요금 / 사이트 관리 ===== */
@@ -3593,4 +3703,139 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	border-radius: 999px;
 	padding-inline: 1.2rem;
 	font-weight: 500;
+}
+
+/* 폰: 사진 목록 한 줄에 3장, 분류 글자는 숨김(사진이 작아서) — 팝업에서 보임 */
+@media (max-width: 575.98px) {
+	.photo-tile-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.4rem;
+	}
+
+	.photo-tile-cat {
+		display: none;
+	}
+}
+
+/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
+
+/* 관리자 사진 목록: 분류별로 보기 버튼 (12-04) — 고른 것은 갈색 알약 */
+.photo-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-bottom: 1rem;
+}
+
+.photo-filter-btn {
+	padding: 0.35rem 0.9rem;
+	border: 1px solid var(--bs-border-color);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+.photo-filter-btn:hover {
+	background: color-mix(in oklch, #2f2419 6%, transparent);
+}
+
+.photo-filter-btn.is-active {
+	background: #2f2419;
+	border-color: #2f2419;
+	color: #fbf3e4;
+}
+
+.photo-filter-count {
+	margin-left: 0.3rem;
+	font-size: 0.8rem;
+	opacity: 0.7;
+}
+
+/* 걸러진 사진 숨기기 (photo-tile 이 display:block 이라 hidden 이 안 먹어서 따로) */
+.photo-tile[hidden] {
+	display: none;
+}
+
+/* ===== 관리자 테두리 버튼: 회색 네모 → 갈색 테두리 알약 (12-04) =====
+   꽉 찬 갈색 버튼(저장·올리기)과 한 세트로 보이게.
+   자리 비우기, 공지 수정, 사진 팝업 앞으로/뒤로·자리에 넣기 등 관리자 본문 전부.
+   빨간 삭제 버튼(.btn-delete)은 빼고, 위쪽 메뉴의 홈페이지/로그아웃/비밀번호 버튼도 그대로 */
+.admin-main .btn-outline.theme-secondary:not(.btn-delete) {
+	--bs-btn-color: #2f2419;
+	--bs-btn-border-color: color-mix(in oklch, #2f2419 35%, transparent);
+	--bs-btn-hover-color: #2f2419;
+	--bs-btn-hover-bg: color-mix(in oklch, #2f2419 8%, transparent);
+	--bs-btn-hover-border-color: #2f2419;
+	color: #2f2419;
+	border-color: color-mix(in oklch, #2f2419 35%, transparent);
+	border-radius: 999px;
+	padding-inline: 0.9rem;
+}
+
+/* 빨간 삭제 버튼도 모양만 알약으로 맞춤 (색은 빨강 그대로) */
+.admin-main .btn-delete {
+	border-radius: 999px;
+	padding-inline: 0.9rem;
+}
+
+/* ===== 관리자 사진 목록: 끌어서 순서 바꾸기 (12-04) ===== */
+/* 폰에서 꾹 누를 때 글자 선택·이미지 메뉴 안 뜨게, 사진 자체는 안 끌리게 */
+.photo-tile {
+	touch-action: manipulation;
+	-webkit-touch-callout: none;
+	user-select: none;
+}
+
+.photo-tile img {
+	pointer-events: none;
+	-webkit-user-drag: none;
+}
+
+/* 끄는 중인 사진: 손가락·마우스를 따라다님 */
+.photo-tile.is-dragging {
+	position: fixed;
+	z-index: 1050;
+	margin: 0;
+	pointer-events: none;
+	opacity: 0.92;
+	transform: scale(1.05);
+	box-shadow: 0 10px 24px rgb(0 0 0 / 0.25);
+}
+
+/* 놓일 자리 표시 (점선 칸) */
+.photo-tile-placeholder {
+	aspect-ratio: 1;
+	border: 2px dashed #2f2419;
+	border-radius: var(--bs-radius-3);
+	background: color-mix(in oklch, #2f2419 6%, transparent);
+}
+
+/* 아래쪽 잠깐 알림 "순서를 저장했어요" (실패면 빨강) */
+.order-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 1.5rem;
+	z-index: 1100;
+	padding: 0.6rem 1.2rem;
+	border-radius: 999px;
+	background: #2f2419;
+	color: #fbf3e4;
+	font-size: 0.9rem;
+	box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+	opacity: 0;
+	transform: translate(-50%, 0.5rem);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+	pointer-events: none;
+}
+
+.order-toast.is-show {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+.order-toast.is-error {
+	background: #b42318;
+	color: #fff;
 }

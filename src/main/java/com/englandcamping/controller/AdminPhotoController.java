@@ -3,6 +3,7 @@ package com.englandcamping.controller;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,11 +68,18 @@ public class AdminPhotoController {
 		return REDIRECT;
 	}
 
-	/** 순서 한 칸 앞/뒤 (dir = up / down) */
-	@PostMapping("/{id}/move")
-	public String move(@PathVariable Long id, @RequestParam String dir) {
-		photoService.move(id, "up".equals(dir));
-		return REDIRECT; // 순서 바꾸기는 자주 누르니까 안내 띠 없이
+	/**
+	 * 순서 한꺼번에 저장 (12-04): 사진 목록에서 끌어서 놓는 순간 화면 스크립트가 보냄 (새로고침 없음) ids = 갤러리 순서대로 사진
+	 * 번호 전부. 성공 204 / 목록이 그사이 바뀌었으면 400
+	 */
+	@PostMapping("/order")
+	public ResponseEntity<Void> reorder(@RequestParam(value = "ids", required = false) List<Long> ids) {
+		try {
+			photoService.reorder(ids);
+			return ResponseEntity.noContent().build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().build();
+		}
 	}
 
 	/** 자리 지정 (photoId 없이 오면 그 자리 비우기) */
