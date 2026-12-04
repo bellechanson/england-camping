@@ -3839,3 +3839,253 @@ body:not(.sub-head-page) .site-header .header-book-btn:focus-visible {
 	background: #b42318;
 	color: #fff;
 }
+
+/* ===== 관리자 글/링크 설정 탭 (12-04) =====
+   손님 갤러리 탭(gallery-tabs)을 같이 쓰는데, 관리자 화면에서만 갈색으로
+   (사진 관리 "분류별로 보기" 버튼과 같은 모양). 손님 갤러리는 주황 그대로 */
+.admin-main .gallery-tabs a {
+	color: #2f2419;
+	transition: background-color 0.15s ease;
+}
+
+.admin-main .gallery-tabs a:hover {
+	background: color-mix(in oklch, #2f2419 6%, transparent);
+}
+
+.admin-main .gallery-tabs a.is-current {
+	background: #2f2419;
+	border-color: #2f2419;
+	color: #fbf3e4;
+}
+
+/* ===== 관리자 글/링크 설정: 카드 폭 + 소개 본문 미리보기 (12-04) ===== */
+/* 카드 폭 (예전 style="max-width:52rem" 을 여기로). 소개 탭만 넓게 */
+.settings-card {
+	max-width: 52rem;
+}
+
+.settings-card.is-wide {
+	max-width: none;
+}
+
+/* 넓어진 소개 탭: 다른 칸·설명도 소개 본문 입력칸과 같은 폭(왼쪽 반)으로 맞춤
+   → 왼쪽 끝선이 한 줄로 가지런, 오른쪽은 미리보기 자리
+   (좁은 화면 992px 미만은 미리보기가 아래로 내려가니까 폭 제한 없음) */
+@media (min-width: 992px) {
+
+	.settings-card.is-wide>p,
+	.settings-card.is-wide .form-field:not(.is-intro-body) {
+		max-width: calc(50% - 0.75rem);
+	}
+}
+
+/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
+
+/* 미리보기 상자 */
+.intro-preview {
+	margin-top: 1rem;
+	padding: 1rem;
+	border: 1px solid var(--bs-border-color);
+	border-radius: var(--bs-radius-4);
+	background: #fff;
+}
+
+.intro-preview-title {
+	margin: 0 0 0.75rem;
+	color: #2f2419;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.intro-preview-title span {
+	margin-left: 0.5rem;
+	color: var(--bs-fg-3);
+	font-size: 0.8rem;
+	font-weight: 400;
+}
+
+/* 문단 한 줄 = [사진 + 글] (3번째 문단은 사진 오른쪽: is-flip) */
+.ipv-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding-block: 0.6rem;
+	border-top: 1px solid var(--bs-border-color);
+}
+
+.ipv-row.is-flip {
+	flex-direction: row-reverse;
+}
+
+.ipv-row.is-lead {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.3rem;
+	padding-top: 0;
+	border-top: 0;
+}
+
+/* 글은 3줄까지만 보여 주고 … */
+.ipv-text {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font-size: 0.85rem;
+	line-height: 1.55;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.ipv-row.is-lead .ipv-text {
+	font-family: "Noto Serif KR", serif;
+	font-size: 1rem;
+}
+
+.ipv-photo {
+	flex: 0 0 7rem;
+	margin: 0;
+}
+
+.ipv-photo img,
+.ipv-photo.is-empty>span {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	border-radius: var(--bs-radius-3);
+	object-fit: cover;
+}
+
+.ipv-photo.is-empty>span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1.5px dashed var(--bs-border-color);
+	color: var(--bs-fg-3);
+	font-size: 0.75rem;
+}
+
+.ipv-photo figcaption {
+	margin-top: 0.25rem;
+	color: var(--bs-fg-3);
+	font-size: 0.72rem;
+	text-align: center;
+}
+
+.ipv-tag {
+	padding: 0.05rem 0.55rem;
+	border-radius: 999px;
+	background: #fff7ea;
+	color: #7a4a12;
+	font-size: 0.72rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.ipv-tag.is-plain {
+	background: color-mix(in oklch, #2f2419 8%, transparent);
+	color: var(--bs-fg-3);
+}
+
+.ipv-note,
+.intro-preview-foot {
+	margin: 0.6rem 0 0;
+	color: var(--bs-fg-3);
+	font-size: 0.8rem;
+}
+
+.intro-preview-foot a {
+	color: #2f2419;
+}
+
+/* PC 넓은 화면: 왼쪽 [이름 / 입력칸 / 도움말] + 오른쪽 미리보기 (12-04)
+   - 높이 기준은 왼쪽(입력칸 30rem). 오른쪽 미리보기는 그 높이에 맞춰 들어가고(height 0 + min-height 100%),
+     내용이 더 길면 미리보기 안에서만 스크롤 → 왼쪽에 빈 공간이 안 생김 */
+@media (min-width: 992px) {
+	.form-field.is-intro-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+		column-gap: 1.5rem;
+		row-gap: 0.5rem;
+		align-items: start;
+	}
+
+	.form-field.is-intro-body>* {
+		grid-column: 1;
+		margin-top: 0;
+	}
+
+	.form-field.is-intro-body>textarea {
+		min-height: 30rem;
+	}
+
+	.form-field.is-intro-body>.intro-preview {
+		grid-column: 2;
+		grid-row: 1 / 4;
+		align-self: stretch;
+		height: 0;
+		min-height: 100%;
+		margin-top: 0;
+		overflow-y: auto;
+	}
+}
+
+/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 */
+
+/* ===== 소개 본문 미리보기: 폰은 버튼 + 팝업 (12-04) =====
+   - 992px 미만: 입력칸 아래 미리보기 상자 숨기고 "소개 페이지 미리보기 →" 버튼
+   - 992px 이상: 버튼 숨김 (오른쪽 미리보기 그대로)
+   - 팝업 안(is-full)은 글을 자르지 않고 전부 */
+.intro-preview-open {
+	justify-self: start;
+}
+
+.intro-preview-list.is-full .ipv-text {
+	display: block;
+	-webkit-line-clamp: unset;
+	overflow: visible;
+}
+
+@media (max-width: 991.98px) {
+	.intro-preview {
+		display: none;
+	}
+}
+
+@media (min-width: 992px) {
+	.intro-preview-open {
+		display: none;
+	}
+}
+
+/* ↑ @media 닫는 } 까지 꼭 같이 붙여 넣기 (두 개 다) */
+
+/* ===== 소개 본문 미리보기 팝업 (12-04) =====
+   - 바탕 흰색 (PC 오른쪽 미리보기 상자와 같게)
+   - 팝업 높이는 화면 안으로, 제목 줄은 고정, 내용만 안에서 스크롤 (아래 잘림 방지)
+   - [open] 일 때만 flex → 닫혀 있을 때는 예전처럼 숨김 그대로 */
+#introPreviewDialog,
+#introPreviewDialog .dialog-header,
+#introPreviewDialog .dialog-body {
+	background: #fff;
+}
+
+#introPreviewDialog[open] {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100dvh - 2rem);
+	overflow: hidden;
+}
+
+#introPreviewDialog .dialog-header {
+	flex: 0 0 auto;
+}
+
+#introPreviewDialog .dialog-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
